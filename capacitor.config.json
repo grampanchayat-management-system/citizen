@@ -1,8 +1,6 @@
 {
-  "appId": "in.grampanchayat.citizen",
-  "appName": "माझी ग्रामपंचायत",
+  "appId": "in.grampanchayat.app",
+  "appName": "ग्रामपंचायत व्यवस्थापन प्रणाली",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
+  "server": { "androidScheme": "https" }
 }
