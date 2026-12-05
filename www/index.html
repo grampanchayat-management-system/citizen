@@ -1,158 +1,819 @@
-<!DOCTYPE html>
-<html lang="mr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0D2B5E">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>ग्रामपंचायत व्यवस्थापन प्रणाली</title>
-<style>html,body{margin:0;height:100%;background:#0D2B5E;color:#fff;font-family:'Noto Sans Devanagari',Mangal,Arial,sans-serif}#gps{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:15px}#gps img{width:84px;height:84px;border-radius:20px}</style>
-</head>
-<body>
-<div id="gps"><img src="icons/icon-192.png" alt=""><div>⏳ लोड होत आहे…</div></div>
-<script src="lib/xlsx.core.min.js"></script>
+<!doctype html>
+<html lang="mr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0D2B5E"><link rel="manifest" href="manifest.json">
+<title>माझी ग्रामपंचायत</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Devanagari',Mangal,system-ui,sans-serif;background:#eef2f7;color:#1b1b1b;font-size:15px}
+header{background:#0D2B5E;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;flex:1;line-height:1.3}header button{background:#ffffff22;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+h2{font-size:16px;margin:0 0 10px;color:#0D2B5E}
+label{display:block;font-size:12.5px;color:#555;margin:9px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit;background:#fff}
+button.p{background:#0D2B5E;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;width:100%;margin-top:12px}
+button.s{background:#fff;color:#0D2B5E;border:1.5px solid #0D2B5E;border-radius:8px;padding:8px 12px;font:inherit}
+button:disabled{opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ccc;z-index:5}
+nav button{flex:1;border:0;background:none;padding:6px 1px;font:inherit;font-size:10px;color:#555;min-width:0}nav button.on{color:#0D2B5E;font-weight:700;border-top:3px solid #0D2B5E}
+nav button span{display:block;font-size:17px}
+.msg{padding:9px 11px;border-radius:8px;font-size:13px;margin-top:10px}.err{background:#fde8e8;color:#b71c1c}.ok{background:#e6f4ea;color:#1a5c2a}.inf{background:#e8f0fe;color:#0D2B5E}
+.row{display:flex;gap:8px;align-items:center}.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
+.b-p{background:#fff3e0;color:#e65100}.b-a{background:#e6f4ea;color:#1a5c2a}.b-r{background:#fde8e8;color:#b71c1c}
+.qr{text-align:center}.qr img{max-width:230px;width:100%;border:1px solid #ddd;border-radius:8px}
+iframe{width:100%;height:78vh;border:0;border-radius:8px;background:#fff}
+nav{display:grid;grid-template-columns:repeat(9,1fr);overflow:visible;padding-bottom:env(safe-area-inset-bottom)}nav button{min-width:0;padding:5px 0;font-size:9px;line-height:1.15;overflow-wrap:anywhere}nav button span{font-size:16px}
+.bdg{font-style:normal;background:#c62828;color:#fff;border-radius:9px;padding:0 5px;font-size:10px;margin-left:2px;vertical-align:top}
+.nt{border-left:5px solid #0D2B5E}.nt.e{border-left-color:#b71c1c;background:#fdecea}
+.nt .tx{white-space:pre-wrap;font-size:16px;line-height:1.5;margin:6px 0}
+#em{position:fixed;inset:0;z-index:99;color:#fff;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;animation:emf .8s infinite alternate}
+@keyframes emf{from{background:#b71c1c}to{background:#e53935}}
+#em h1{font-size:26px;margin:6px 0}#em .emt{font-size:24px;line-height:1.5;font-weight:700;white-space:pre-wrap;margin:14px 0;max-width:560px}
+#em button{display:block;width:100%;max-width:360px;margin:8px auto 0;padding:15px;border:0;border-radius:10px;font:inherit;font-size:19px;font-weight:700}
+#ntb{position:fixed;top:56px;left:8px;right:8px;z-index:50;background:#0D2B5E;color:#fff;border-radius:10px;padding:12px;box-shadow:0 4px 14px #0006;max-width:620px;margin:0 auto}
+#ntb button{background:#fff;color:#0D2B5E;border:0;border-radius:7px;padding:7px 12px;font:inherit;margin:8px 8px 0 0}
+.hidden{display:none}small{color:#666}
+.hello{background:linear-gradient(135deg,#0D2B5E,#1c4a9a);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}.hello .hi{font-size:14px;opacity:.85}.hello .nm{font-size:23px;font-weight:800;line-height:1.3;word-break:break-word}.hello .mb{font-size:13px;opacity:.85;margin-top:4px}
+.wxc{background:linear-gradient(135deg,#e8f3ff,#fff);border-radius:14px;box-shadow:0 1px 6px #0002;padding:10px 12px;margin-bottom:12px;color:#223}.wxc .wxh{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:800;color:#0D2B5E;flex-wrap:wrap}.wxc .wxu{font-weight:600;color:#777;font-size:11px}.wxc .wxm{display:flex;align-items:center;gap:14px;margin:6px 0}.wxc .wxbig{font-size:30px;font-weight:800;color:#0b5ed7;white-space:nowrap}.wxc .wxd{font-size:12.5px;line-height:1.5}.wxc .wxg{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.wxc .wxi{display:flex;justify-content:space-between;gap:6px;font-size:12px;border-bottom:1px dashed #cfd8e6;padding:2px 0}.wxc .wxl{color:#555}.wxc .wxf-t{font-size:11.5px;font-weight:800;color:#0D2B5E;margin:8px 0 3px}.wxc .wxf{display:flex;gap:6px;overflow-x:auto}.wxc .wxs{flex:1 0 auto;min-width:56px;background:#fff;border-radius:10px;padding:4px 6px;text-align:center;font-size:12px;box-shadow:0 1px 2px #0001}.wxc .wxst{font-size:10.5px;color:#666}.wxc .wxsp{font-size:10.5px;color:#ef6c00}
+.wx{background:#fff;border-radius:12px;box-shadow:0 1px 4px #0002;padding:9px 10px;margin-bottom:12px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow-x:auto;color:#333}.wx b{font-weight:800}.wx .sep{color:#bbb;font-weight:400}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tile{background:#fff;border:0;border-radius:14px;box-shadow:0 1px 4px #0002;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;color:#222;min-width:0;position:relative}
+.tile:active{transform:scale(.96)}.tile .ic{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.tile .lb{font-size:12.5px;font-weight:700;line-height:1.25;text-align:center;word-break:break-word}
+.tile .bdg{position:absolute;top:6px;right:10px}
+</style></head><body>
+<header><h1 id="ttl">🏛️ माझी ग्रामपंचायत</h1><button id="chg" class="hidden" onclick="changeVillage()">गाव बदला</button><button id="lo" class="hidden" onclick="logout()">बाहेर पडा</button></header>
+<main id="m"></main>
+<nav id="nav" class="hidden"></nav>
+<script src="config.js"></script>
 <script src="qrcode.bundle.js"></script>
-<script src="html2canvas.bundle.js"></script>
-<script src="nacl.bundle.js"></script>
-<script src="platform-web.js"></script>
-<script src="cloud-sync.js"></script>
+<script src="certpdf.js"></script>
 <script>
-(function(){
-  /* APK: service worker नको */
-  function launch(){
-    fetch('app.html')
-      .then(function(r){ if(!r.ok) throw new Error('app.html '+r.status); return r.text(); })
-      .then(function(html){ document.open(); document.write(html); document.close(); })
-      .catch(function(e){ document.getElementById('gps').innerHTML='⚠️ सुरू करता आले नाही: '+e.message+'<br><button onclick="location.reload()" style="padding:10px 18px;border-radius:8px;border:0">पुन्हा प्रयत्न</button>'; });
-  }
-  var MSG={
-    format:'Mobile Code चा फॉरमॅट बरोबर नाही — पूर्ण कोड पेस्ट करा (तो GPM2. ने सुरू होतो; जुना GPM1 कोड आता चालत नाही — कॉम्प्युटरवर नवा कोड तयार करा).',
-    other_device:'हा Mobile Code दुसऱ्या फोनसाठी बनवलेला आहे. या फोनचा Device ID कॉम्प्युटरवरील Masters मध्ये टाकून या फोनसाठी नवा कोड तयार करा.',
-    key_format:'Software Key चा फॉरमॅट बरोबर नाही (XXXX-XXXXXX-XXXX-XXXX).',
-    bad:'Software Key किंवा Mobile Code बरोबर नाही. कॉम्प्युटरवरील software मध्ये Masters → "मोबाईल ॲप लायसन्स" मधून दोन्ही पुन्हा कॉपी करा.',
-    lib:'तपासणी लोड झाली नाही — ॲप बंद करून पुन्हा उघडा.'
-  };
-  function showLock(){
-    var g=document.getElementById('gps');
-    var inp='width:100%;box-sizing:border-box;padding:11px;border:1.5px solid #c9d1e0;border-radius:9px;font-size:16px;margin:3px 0 10px;font-family:inherit;color:#111';
-    g.style.cssText='height:auto;min-height:100%;padding:16px;box-sizing:border-box;justify-content:center';
-    g.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#222;border-radius:16px;padding:20px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+
-      '<div style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px"><h2 style="margin:8px 0 2px;color:#0D2B5E;font-size:19px">🔐 मोबाईल ॲप सक्रिय करा</h2></div>'+
-      '<p style="font-size:13px;line-height:1.7;color:#444;margin:8px 0 8px">हे ॲप फक्त <b>ग्रामपंचायत सॉफ्टवेअर खरेदी केलेल्यांसाठी</b> आहे.<br><b>१)</b> खालचा <b>या फोनचा Device ID</b> कॉम्प्युटरवरील software मध्ये <b>Masters → 📱 मोबाईल ॲप लायसन्स</b> मध्ये टाका.<br><b>२)</b> तिथे मिळणारा <b>Software Key</b> आणि <b>Mobile Code</b> इथे टाका.</p>'+
-      '<div style="background:#eef4ff;border:1.5px dashed #6d8fd1;border-radius:10px;padding:10px;margin-bottom:12px;text-align:center"><div style="font-size:11.5px;color:#456">या फोनचा Device ID</div><div id="gp-dev" style="font-size:22px;font-weight:800;letter-spacing:2px;color:#0D2B5E;user-select:all">'+GPWeb.deviceIdPretty()+'</div><button id="gp-devcp" type="button" style="margin-top:6px;padding:6px 14px;border:1px solid #6d8fd1;background:#fff;border-radius:8px;font-size:13px">📋 कॉपी करा</button></div>'+
-      '<label style="font-size:12.5px;font-weight:700">Software Key</label><input id="gp-lk" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXXXX-XXXX-XXXX" style="'+inp+'">'+
-      '<label style="font-size:12.5px;font-weight:700">Mobile Code</label><textarea id="gp-lc" rows="3" autocomplete="off" placeholder="GPM2...." style="'+inp+';font-size:13px"></textarea>'+
-      '<div id="gp-lm" style="color:#c62828;font-size:13px;min-height:20px;margin-bottom:8px"></div>'+
-      '<button id="gp-lgo" style="width:100%;padding:13px;border:0;border-radius:10px;background:#1b5e20;color:#fff;font-size:16px;font-weight:700">✅ सक्रिय करा</button>'+
-      '<div style="font-size:11.5px;color:#777;margin-top:10px;line-height:1.6">Mobile Code फक्त <b>याच फोनसाठी</b> आणि तुमच्या software च्या Firebase Project साठी बनतो; एका license वर मर्यादित फोनच चालतात. फोनवर दिसणारा डेटा त्याच software चा (Cloud Sync मधून) असतो — दुसऱ्याचा कोड चालणार नाही.</div></div>';
-    document.getElementById('gp-devcp').onclick=function(){ try{ navigator.clipboard.writeText(GPWeb.deviceIdPretty()); this.textContent='✅ कॉपी झाले'; }catch(e){} };
-    document.getElementById('gp-lgo').onclick=function(){
-      var r=GPWeb.activate(document.getElementById('gp-lk').value, document.getElementById('gp-lc').value);
-      if(!r.ok){ document.getElementById('gp-lm').textContent='❌ '+(MSG[r.reason]||MSG.bad); return; }
-      g.style.cssText=''; g.innerHTML='<img src="icons/icon-192.png" alt=""><div>⏳ लोड होत आहे…</div>'; gate();
-    };
-  }
-  /* 🔒 दुसरा टप्पा (Software Key + Mobile Code नंतर): ☁️ Cloud Sync Sign in (Email + Password) व कॉम्प्युटरवरून झालेला Sync.
-     याशिवाय ॲप उघडत नाही — म्हणजे फक्त Key/Code मिळाली म्हणून कुणी हे ॲप स्वतंत्र (ऑफलाईन) software म्हणून फुकट वापरू शकत नाही:
-     ॲप Mobile Code मध्ये बांधलेल्या Firebase Project च्या खात्यानेच उघडते आणि त्या क्लाउडवर कॉम्प्युटरचा डेटा (ग्रामपंचायत नाव इ.) असावा लागतो.
-     सत्यापन इंटरनेटवर होते; त्यानंतर GRACE_DAYS दिवस ऑफलाईन चालते, मग पुन्हा नेट लावून सत्यापन लागते.
-     Firebase → Authentication मध्ये ते user बंद (Disable) केले की इथून पुढे ॲप उघडत नाही. */
-  var GRACE_DAYS=15, REVAL_MS=12*36e5, GATE_KEY='GP_SYNC_GATE', NOTE_KEY='GP_SYNC_NOTE';
-  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-  function lsx(){ try{ return window.localStorage; }catch(e){ return null; } }
-  function lget(k){ try{ return lsx().getItem(k); }catch(e){ return null; } }
-  function lset(k,v){ try{ lsx().setItem(k,v); }catch(e){} }
-  function ldel(k){ try{ lsx().removeItem(k); }catch(e){} }
-  function hasDesk(){ try{ var g=JSON.parse(lget('GP_MASTERS')||'{}'); return !!(g&&String(g['s-gp']||'').trim()); }catch(e){ return false; } }   // कॉम्प्युटरवरून आलेला डेटा (ग्रामपंचायत नाव)
-  function lastOk(){ var t=+lget(GATE_KEY)||0; return (t>Date.now()+864e5)?0:t; }   // भविष्यातील वेळ = फोनचे घड्याळ पुढे केले → अवैध
-  function markOk(){ lset(GATE_KEY,String(Date.now())); }
-  function isFresh(){ var t=lastOk(); return t>0 && (Date.now()-t)<GRACE_DAYS*864e5; }
-  function sessionOk(){ try{ var c=GPSync.status().cfg||{}; return !!(GPSync.isOn() && GPWeb.projectAllowed(c.p)); }catch(e){ return false; } }
-  function isDenied(e){
-    var c=String((e&&e.code)||'')+' '+String((e&&e.message)||'');
-    return !!(e && (e.code==='TOKEN_EXPIRED' || e.http===401 || e.http===403 || /USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|PERMISSION_DENIED/.test(c)));
-  }
-  function validate(){   // Firebase शी प्रत्यक्ष संपर्क: खाते चालू आहे का + डेटा घेणे/देणे
-    return GPSync.syncNow().then(function(){
-      if(GPSync.status().s==='ok'){ markOk(); return 'ok'; }
-      return 'unknown';
-    }, function(e){ return isDenied(e)?'denied':'error'; });
-  }
-  function revoke(msg){ try{ GPSync.signOut(); }catch(e){} ldel(GATE_KEY); lset(NOTE_KEY,msg); location.replace('index.html'); }
-  function takeNote(){ var n=lget(NOTE_KEY)||''; if(n) ldel(NOTE_KEY); return n; }
-  function showSync(note){
-    var g=document.getElementById('gps'), a=GPWeb.activation()||{}, c=(GPSync.status().cfg)||{};
-    var inp='width:100%;box-sizing:border-box;padding:11px;border:1.5px solid #c9d1e0;border-radius:9px;font-size:16px;margin:3px 0 10px;font-family:inherit;color:#111';
-    g.style.cssText='height:auto;min-height:100%;padding:16px;box-sizing:border-box;justify-content:center';
-    g.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#222;border-radius:16px;padding:20px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+
-      '<div style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px"><h2 style="margin:8px 0 2px;color:#0D2B5E;font-size:19px">☁️ Cloud Sync Sign in</h2></div>'+
-      '<p style="font-size:13px;line-height:1.7;color:#444;margin:8px 0 10px">हे ॲप तुमच्या <b>कॉम्प्युटरवरील software शी जोडलेल्या खात्यानेच</b> उघडते. आधी कॉम्प्युटरवरील software मध्ये <b>☁️ Cloud Sync चालू करून डेटा क्लाउडवर चढवलेला</b> असावा; मग इथे तोच Email व Password टाका.</p>'+
-      '<div style="background:#eef4ff;border:1.5px dashed #6d8fd1;border-radius:10px;padding:8px;margin-bottom:12px;text-align:center;font-size:12.5px;color:#345">Firebase Project ID (Mobile Code मधील): <b>'+esc(a.project||'')+'</b></div>'+
-      '<label style="font-size:12.5px;font-weight:700">Web API Key</label><input id="gp-sk" autocomplete="off" autocapitalize="off" placeholder="AIza..." value="'+esc(c.k||'')+'" style="'+inp+'">'+
-      '<label style="font-size:12.5px;font-weight:700">Email</label><input id="gp-se" type="email" autocomplete="username" autocapitalize="off" value="'+esc(c.email||'')+'" style="'+inp+'">'+
-      '<label style="font-size:12.5px;font-weight:700">Password</label><input id="gp-sp" type="password" autocomplete="current-password" style="'+inp+'">'+
-      '<div id="gp-sm" style="color:#c62828;font-size:13px;line-height:1.5;min-height:20px;margin-bottom:8px">'+esc(note||'')+'</div>'+
-      '<button id="gp-sgo" style="width:100%;padding:13px;border:0;border-radius:10px;background:#1b5e20;color:#fff;font-size:16px;font-weight:700">✅ Sign in करा व डेटा घ्या</button>'+
-      '<button id="gp-sback" style="width:100%;margin-top:10px;padding:9px;border:0;background:none;color:#456;font-size:12.5px;text-decoration:underline">← Software Key / Mobile Code बदला</button></div>';
-    function msg(t,col){ var m=document.getElementById('gp-sm'); m.style.color=col||'#c62828'; m.textContent=t; }
-    document.getElementById('gp-sback').onclick=function(){ if(confirm('या फोनवरची सक्रियता काढायची का? पुन्हा Software Key + Mobile Code लागेल. (डेटा तसाच राहील)')){ try{ GPSync.signOut(); }catch(e){} ldel(GATE_KEY); GPWeb.deactivate(); location.replace('index.html'); } };
-    var go=document.getElementById('gp-sgo');
-    go.onclick=function(){
-      var k=document.getElementById('gp-sk').value.trim(), em=document.getElementById('gp-se').value.trim(), pw=document.getElementById('gp-sp').value;
-      if(!k||!em||!pw){ msg('⚠️ Web API Key, Email आणि Password तिन्ही भरा.'); return; }
-      go.disabled=true; msg('⏳ Sign in होत आहे व डेटा घेत आहे…','#1565c0');
-      GPSync.signIn(a.project,k,em,pw,'down').then(function(){
-        if(!hasDesk()){
-          try{ GPSync.signOut(); }catch(e){} ldel(GATE_KEY); go.disabled=false;
-          msg('❌ क्लाउडवर कॉम्प्युटरचा डेटा सापडला नाही. आधी कॉम्प्युटरवरील software मध्ये ☁️ Cloud Sync चालू करून डेटा क्लाउडवर चढवा; मग इथे पुन्हा Sign in करा.');
-          return;
-        }
-        markOk(); g.style.cssText=''; g.innerHTML='<img src="icons/icon-192.png" alt=""><div>⏳ लोड होत आहे…</div>'; launch();
-      }, function(e){ go.disabled=false; msg('❌ '+((GPSync.errText&&GPSync.errText(e))||(e&&e.message)||'त्रुटी')); });
-    };
-  }
-  function gate(){
-    if(!(window.GPSync&&GPSync.status&&GPSync.syncNow)){ document.getElementById('gps').innerHTML='⚠️ तपासणी लोड झाली नाही — ॲप बंद करून पुन्हा उघडा.'; return; }
-    var note=takeNote();
-    if(!sessionOk()||!hasDesk()){ showSync(note); return; }
-    if(isFresh()){
-      launch();
-      if(Date.now()-lastOk()>REVAL_MS && navigator.onLine!==false){
-        validate().then(function(r){ if(r==='denied') revoke('या खात्याचा प्रवेश बंद झाला आहे — पुन्हा Sign in करा.'); });
-      }
-      return;
-    }
-    if(navigator.onLine===false){ showSync('इंटरनेट जोडून ॲप पुन्हा उघडा — शेवटचे सत्यापन '+GRACE_DAYS+' दिवसांपेक्षा जुने आहे किंवा झालेले नाही.'); return; }
-    document.getElementById('gps').innerHTML='<img src="icons/icon-192.png" alt=""><div>⏳ खाते तपासत आहे…</div>';
-    validate().then(function(r){
-      if(r==='ok') launch();
-      else if(r==='denied') revoke('या खात्याचा प्रवेश बंद झाला आहे किंवा Sign in ची मुदत संपली — पुन्हा Sign in करा.');
-      else showSync(note||'तपासणी होऊ शकली नाही (इंटरनेट/Firebase अडचण) — पुन्हा प्रयत्न करा.');
+var $=function(i){return document.getElementById(i);},E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var LS={g:function(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},s:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},d:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+var IDX={states:[]},VC={},VTOK=0,VCODE={},REG_P='gp-registry-ccb70',REG_K='AIzaSyC31V2J-N6UCunB6W5bDTBVOeJBuudVHbQ',DIR={directory:{},gps:[]},GP=null,SES=null,CFG=null,TAB='home',MOCK=(location.search.match(/[?&]mock=([^&]+)/)||[])[1];
+var U=MOCK?{auth:MOCK+'/idt',tok:MOCK+'/tok',fs:MOCK+'/fs'}:{auth:'https://identitytoolkit.googleapis.com',tok:'https://securetoken.googleapis.com',fs:'https://firestore.googleapis.com/v1'};
+// ── Firestore/Auth REST ──
+function http(method,url,body,hdr,form){
+  var o={method:method,headers:Object.assign(form?{'Content-Type':'application/x-www-form-urlencoded'}:{'Content-Type':'application/json'},hdr||{})};
+  if(body!=null)o.body=form?body:JSON.stringify(body);
+  return fetch(url,o).then(function(r){return r.text().then(function(t){var j={};try{j=t?JSON.parse(t):{};}catch(e){}
+    if(!r.ok){var m=(j.error&&(j.error.message||j.error.status))||('HTTP '+r.status);throw Object.assign(new Error(m),{http:r.status});}return j;});});
+}
+function errText(e){var m=String(e&&e.message||e);
+  var t={EMAIL_EXISTS:'हा मोबाईल आधीच नोंदणीकृत आहे — "लॉगिन" वापरा',EMAIL_NOT_FOUND:'हा मोबाईल नोंदणीकृत नाही — आधी "नवीन नोंदणी" करा',INVALID_PASSWORD:'पासवर्ड चुकीचा आहे',INVALID_LOGIN_CREDENTIALS:'मोबाईल किंवा पासवर्ड चुकीचा आहे',WEAK_PASSWORD:'पासवर्ड किमान ६ अक्षरांचा हवा',OPERATION_NOT_ALLOWED:'ग्रामपंचायतीने Email/Password सुरू केलेले नाही',TOO_MANY_ATTEMPTS_TRY_LATER:'खूप प्रयत्न झाले — थोड्या वेळाने प्रयत्न करा'};
+  for(var k in t)if(m.indexOf(k)>=0)return t[k];
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'इंटरनेट जोडणी तपासा';
+  if(e&&e.http===403||/PERMISSION_DENIED|insufficient/i.test(m))return 'परवानगी नाही (ग्रामपंचायतीचे नियम तपासा)';
+  return m;}
+function fsEnc(v){if(v==null)return{nullValue:null};if(typeof v==='string')return{stringValue:v};if(typeof v==='boolean')return{booleanValue:v};
+  if(typeof v==='number')return Math.floor(v)===v?{integerValue:String(v)}:{doubleValue:v};
+  if(Array.isArray(v))return{arrayValue:{values:v.map(fsEnc)}};var f={};Object.keys(v).forEach(function(k){if(v[k]!==undefined)f[k]=fsEnc(v[k]);});return{mapValue:{fields:f}};}
+function fsDec(f){if(!f)return null;if('stringValue' in f)return f.stringValue;if('integerValue' in f)return Number(f.integerValue);if('doubleValue' in f)return f.doubleValue;if('booleanValue' in f)return f.booleanValue;if('timestampValue' in f)return f.timestampValue;
+  if('arrayValue' in f)return((f.arrayValue||{}).values||[]).map(fsDec);if('mapValue' in f){var o={},m=(f.mapValue||{}).fields||{};Object.keys(m).forEach(function(k){o[k]=fsDec(m[k]);});return o;}return null;}
+function docOut(d){var o={},fl=d.fields||{};Object.keys(fl).forEach(function(k){o[k]=fsDec(fl[k]);});o._id=String(d.name||'').split('/').pop();return o;}
+function fsBase(){return U.fs+'/projects/'+encodeURIComponent(GP.p)+'/databases/(default)/documents';}
+function authUrl(op){return U.auth+(MOCK?'/accounts:':'/v1/accounts:')+op+'?key='+encodeURIComponent(GP.k);}
+function token(){
+  if(!SES)return Promise.reject(new Error('लॉगिन आवश्यक'));
+  if(Date.now()<SES.exp-60000)return Promise.resolve(SES.idToken);
+  return http('POST',U.tok+(MOCK?'/token':'/v1/token')+'?key='+encodeURIComponent(GP.k),'grant_type=refresh_token&refresh_token='+encodeURIComponent(SES.refreshToken),null,true).then(function(r){
+    SES.idToken=r.id_token;SES.refreshToken=r.refresh_token||SES.refreshToken;SES.exp=Date.now()+(+r.expires_in||3600)*1000;LS.s(sesKey(),SES);return SES.idToken;});
+}
+function sesKey(){return 'GPAPP_SES_'+GP.p;}
+function fsGet(path){return token().then(function(t){return http('GET',fsBase()+'/'+path,null,{Authorization:'Bearer '+t});}).then(docOut,function(e){if(e.http===404)return null;throw e;});}
+function fsCreate(col,id,obj){if(SES&&SES.wa&&col!=='gpapp_seq'&&obj.wa===undefined)obj.wa=SES.wa;var f={};Object.keys(obj).forEach(function(k){if(obj[k]!==undefined)f[k]=fsEnc(obj[k]);});
+  return token().then(function(t){return http('POST',fsBase()+'/'+col+'?documentId='+encodeURIComponent(id),{fields:f},{Authorization:'Bearer '+t});});}
+function fsMine(){return token().then(function(t){return http('POST',fsBase()+':runQuery',{structuredQuery:{from:[{collectionId:'gpapp_req'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:SES.uid}}}}},{Authorization:'Bearer '+t});}).then(function(r){
+  return (r||[]).filter(function(x){return x.document;}).map(function(x){return docOut(x.document);});});}
+function rid(){var a='abcdefghijklmnopqrstuvwxyz0123456789',s='';for(var i=0;i<20;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function msg(id,t,c){var el=$(id);if(el)el.innerHTML=t?'<div class="msg '+(c||'inf')+'">'+E(t)+'</div>':'';}
+// ── इमेज → JPEG (लहान) ──
+function pickImg(file,maxW,q,cb){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var r=Math.min(1,maxW/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',q);
+  if(u.length>260000)u=c.toDataURL('image/jpeg',q*0.6);cb(u);};im.onerror=function(){cb('');};im.src=rd.result;};rd.onerror=function(){cb('');};rd.readAsDataURL(file);}
+// ── सुरुवात ──
+function boot(){
+  fetch((window.GP_REMOTE||'')+'directory.json?'+Date.now()).then(function(r){return r.json();}).catch(function(){return fetch('directory.json').then(function(r){return r.json();});}).catch(function(){return LS.g('GPAPP_DIR')||{};}).then(function(d){
+    DIR={directory:d.directory||{},gps:d.gps||[]};LS.s('GPAPP_DIR',d);
+    return fetch('directory-index.json').then(function(r){return r.json();}).then(function(x){try{localStorage.setItem('GPAPP_IDX',JSON.stringify(x));}catch(e){}return x;}).catch(function(){return LS.g('GPAPP_IDX')||{states:[]};});
+  }).then(function(ix){
+    IDX=ix||{states:[]};
+    var sv=LS.g('GPAPP_GP');if(sv&&sv.p){GP=sv;SES=LS.g(sesKey());return SES?enter():authScreen();}
+    pickScreen();
+  });
+  if('serviceWorker' in navigator&&!MOCK)navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+function opts(list,sel){return '<option value="">— निवडा —</option>'+list.map(function(x){var mr=x.mr!==undefined?x.mr:x,en=x.en||'';return '<option value="'+E(mr)+'"'+(mr===sel?' selected':'')+'>'+E(en&&en!==mr?en+' — '+mr:mr)+'</option>';}).join('');}
+// यादी: राज्य → जिल्हा → तालुका → गाव; प्रत्येक नाव "English — मराठी" (किंमत = मराठी नाव). गावे जिल्हानिहाय फाईलमधून लोड होतात.
+function srt(a){return a.sort(function(x,y){return (x.en||x.mr).toLowerCase()<(y.en||y.mr).toLowerCase()?-1:1;});}
+function mergeNames(items,custom){var have={};items.forEach(function(x){have[x.mr]=1;});Object.keys(custom||{}).forEach(function(k){if(!have[k]){items.push({mr:k,en:''});have[k]=1;}});return srt(items);}
+function stObj(s){return (IDX.states||[]).filter(function(x){return x.mr===s;})[0];}
+function dsObj(s,d){var o=stObj(s);return o&&(o.d||[]).filter(function(x){return x.mr===d;})[0];}
+function tlObj(s,d,t){var o=dsObj(s,d);return o&&(o.t||[]).filter(function(x){return x.mr===t;})[0];}
+function stList(){return mergeNames((IDX.states||[]).map(function(x){return {mr:x.mr,en:x.en};}),DIR.directory);}
+function dsList(s){var o=stObj(s);return mergeNames(((o&&o.d)||[]).map(function(x){return {mr:x.mr,en:x.en};}),DIR.directory[s]);}
+function tlList(s,d){var o=dsObj(s,d);return mergeNames(((o&&o.t)||[]).map(function(x){return {mr:x.mr,en:x.en};}),(DIR.directory[s]||{})[d]);}
+function getVillages(s,d,t,cb){
+  var cust=((((DIR.directory[s]||{})[d]||{})[t])||[]).map(function(x){return {mr:x,en:''};});
+  var so=stObj(s),dobj=dsObj(s,d),to=tlObj(s,d,t);
+  if(!(so&&dobj&&to))return cb(srt(cust),true);
+  var key=so.code+'_'+dobj.c;
+  var done=function(j,ok){var out=((j&&j[to.c])||[]).map(function(v){return {mr:v[1],en:v[0],code:v[2]};}),have={};out.forEach(function(x){have[x.mr]=1;});cust.forEach(function(x){if(!have[x.mr])out.push(x);});cb(srt(out),ok);};
+  if(VC[key])return done(VC[key],true);
+  fetch('dir/'+key+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){VC[key]=j;done(j,true);}).catch(function(){done(null,false);});
+}
+function pickScreen(){
+  $('nav').classList.add('hidden');$('lo').classList.add('hidden');$('chg').classList.add('hidden');$('ttl').textContent='🏛️ माझी ग्रामपंचायत';
+  $('m').innerHTML='<div class="card"><h2>तुमचे गाव निवडा</h2><label>राज्य / State</label><select id="ps" onchange="pc(1)"></select><label>जिल्हा / District</label><select id="pd" onchange="pc(2)"></select><label>तालुका / Taluka</label><select id="pt" onchange="pc(3)"></select><label>गाव / Village</label><select id="pv" onchange="pc(4)"></select><div id="pm"></div><button class="p" onclick="pgo()">पुढे जा</button></div>';
+  $('ps').innerHTML=opts(stList());pc(1);
+}
+function pc(l){var s=$('ps').value;
+  if(l<=1)$('pd').innerHTML=opts(s?dsList(s):[]);
+  var d=$('pd').value;
+  if(l<=2)$('pt').innerHTML=opts(s&&d?tlList(s,d):[]);
+  var t=$('pt').value;
+  if(l<=3){var tok=++VTOK;
+    if(!(s&&d&&t)){$('pv').innerHTML=opts([]);return;}
+    $('pv').innerHTML='<option value="">⏳ गावे लोड होत आहेत…</option>';
+    getVillages(s,d,t,function(list,ok){if(tok!==VTOK)return;VCODE={};list.forEach(function(x){if(x.code)VCODE[x.mr]=x.code;});$('pv').innerHTML=opts(list);if(!ok)msg('pm','इंटरनेट नसल्याने सर्व गावे लोड झाली नाहीत — नेट चालू करून पुन्हा निवडा.','err');else msg('pm','');});}
+}
+function regGet(vc){ // केंद्रीय नोंदणी (gp-registry) मधून गावाची Firebase माहिती
+  return fetch('https://firestore.googleapis.com/v1/projects/'+REG_P+'/databases/(default)/documents/gps/'+encodeURIComponent(vc)+'?key='+REG_K).then(function(r){
+    if(r.status===404)return null;
+    if(!r.ok)throw new Error('reg '+r.status);
+    return r.json().then(function(j){var f=(j&&j.fields)||{},o={};['s','d','t','v','p','k','w'].forEach(function(k){o[k]=(f[k]&&f[k].stringValue)||'';});return o;});
+  });
+}
+// त्या गावाच्या संगणक-सॉफ्टवेअरचा मोफत डेमो कालावधी संपला असेल, तर नागरिक ॲपसुद्धा त्या गावासाठी बंद दाखवतो
+function demoGet(vc){
+  return fetch('https://firestore.googleapis.com/v1/projects/'+REG_P+'/databases/(default)/documents/demo_state/'+encodeURIComponent(vc)+'?key='+REG_K).then(function(r){
+    if(!r.ok)return {locked:false};
+    return r.json().then(function(j){var f=(j&&j.fields)||{};return {locked:!!(f.locked&&f.locked.booleanValue)};});
+  },function(){return {locked:false};});
+}
+function pgo(){var s=$('ps').value,d=$('pd').value,t=$('pt').value,v=$('pv').value;if(!(s&&d&&t&&v))return msg('pm','राज्य, जिल्हा, तालुका व गाव चारही निवडा','err');
+  var g=DIR.gps.filter(function(x){return x.s===s&&x.d===d&&x.t===t&&x.v===v;})[0],vc=VCODE[v];
+  var done=function(g){
+    if(!g||!g.p||!g.k||/^FIREBASE_/.test(g.p)||/^FIREBASE_/.test(g.k))return msg('pm','"'+v+'" ग्रामपंचायतीने अजून ॲप सुरू केलेले नाही. लवकरच उपलब्ध होईल.','inf');
+    GP=g;LS.s('GPAPP_GP',g);SES=LS.g(sesKey());SES?enter():authScreen();};
+  if(!vc)return done(g);
+  msg('pm','⏳ तपासत आहे…','inf');
+  regGet(vc).then(function(r){
+    var gf=r&&r.p?r:g;
+    demoGet(vc).then(function(d){
+      if(d&&d.locked)return msg('pm','"'+v+'" ग्रामपंचायतीचा सॉफ्टवेअर परवाना सध्या कार्यान्वित नाही — ग्रामपंचायत कार्यालयाशी संपर्क साधा.','err');
+      done(gf);
     });
+  },function(){if(g)return done(g);msg('pm','इंटरनेट/नोंदणी तपासता आली नाही — नेट चालू आहे का ते पाहून पुन्हा प्रयत्न करा.','err');});
+}
+function changeVillage(){fcmOff();ntStop();LS.d('GPAPP_GP');GP=null;SES=null;CFG=null;pickScreen();}
+function logout(){fcmOff();ntStop();if(GP)LS.d(sesKey());SES=null;authScreen();}
+// ── लॉगिन / नोंदणी ──
+var AUTHMODE='in';
+function authScreen(){
+  $('nav').classList.add('hidden');$('lo').classList.add('hidden');$('chg').classList.remove('hidden');$('ttl').textContent='🏛️ ग्रामपंचायत '+GP.v;
+  $('m').innerHTML='<div class="card"><div class="row" style="margin-bottom:6px"><button class="s" style="flex:1;'+(AUTHMODE==='in'?'background:#0D2B5E;color:#fff':'')+'" onclick="AUTHMODE=\'in\';authScreen()">लॉगिन</button><button class="s" style="flex:1;'+(AUTHMODE==='up'?'background:#0D2B5E;color:#fff':'')+'" onclick="AUTHMODE=\'up\';authScreen()">नवीन नोंदणी</button></div>'+
+   (AUTHMODE==='up'?'<label>तुमचे पूर्ण नाव</label><input id="an" autocomplete="name">':'')+'<label>मोबाईल क्रमांक (१०अंकी)</label><input id="am" inputmode="numeric" maxlength="10" autocomplete="tel">'+(AUTHMODE==='up'?'<label>WhatsApp नंबर * (दाखला / पावती याच नंबरवर पाठवली जाईल)</label><input id="aw" inputmode="numeric" maxlength="10" placeholder="१० अंकी WhatsApp नंबर"><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:6px"><input type="checkbox" id="aws" style="width:auto;margin:0" onchange="var a=$(\'am\').value.replace(/\\D/g,\'\');if(this.checked){$(\'aw\').value=a;}">वरील मोबाईल नंबरच WhatsApp आहे</label>':'')+'<label>पासवर्ड (किमान ६ अक्षरे)</label><input id="ap" type="password" autocomplete="'+(AUTHMODE==='up'?'new-password':'current-password')+'"><div id="aM"></div><button class="p" id="ab" onclick="authGo()">'+(AUTHMODE==='up'?'नोंदणी करा':'लॉगिन करा')+'</button><small style="display:block;margin-top:8px">पासवर्ड विसरल्यास ग्रामपंचायत कार्यालयाशी संपर्क करा.</small></div>';}
+function authGo(){
+  var m=($('am').value||'').replace(/\D/g,''),p=$('ap').value||'',n=AUTHMODE==='up'?($('an').value||'').trim():'';
+  if(!/^[6-9]\d{9}$/.test(m))return msg('aM','१० अंकी वैध मोबाईल क्रमांक भरा','err');
+  if(p.length<6)return msg('aM','पासवर्ड किमान ६ अक्षरांचा हवा','err');
+  if(AUTHMODE==='up'&&!n)return msg('aM','नाव भरा','err');
+  var wa=AUTHMODE==='up'?(($('aw')||{}).value||'').replace(/\D/g,''):'';
+  if(AUTHMODE==='up'&&!/^[6-9]\d{9}$/.test(wa))return msg('aM','१० अंकी वैध WhatsApp नंबर भरा — दाखला/पावती याच नंबरवर येईल','err');
+  $('ab').disabled=true;msg('aM','⏳ कृपया थांबा…');
+  http('POST',authUrl(AUTHMODE==='up'?'signUp':'signInWithPassword'),{email:'m'+m+'@citizen.gp',password:p,returnSecureToken:true}).then(function(r){
+    SES={uid:r.localId,idToken:r.idToken,refreshToken:r.refreshToken,exp:Date.now()+(+r.expiresIn||3600)*1000,mob:m,name:n||r.displayName||(LS.g('GPAPP_NAME_'+m)||''),wa:wa||LS.g('GPAPP_WA_'+m)||''};
+    if(wa)LS.s('GPAPP_WA_'+m,wa);
+    if(SES.name)LS.s('GPAPP_NAME_'+m,SES.name);LS.s(sesKey(),SES);
+    if(n){try{http('POST',authUrl('update'),{idToken:r.idToken,displayName:n,returnSecureToken:false}).then(null,function(){});}catch(e){}}enter();
+  },function(e){$('ab').disabled=false;msg('aM',errText(e),'err');});
+}
+// ── मुख्य ──
+var DKT=[['n8','नमुना ८ उतारा','🏠'],['birth','जन्म दाखला','👶'],['death','मृत्यू दाखला','🕊️'],['vivah','विवाह दाखला','💍'],['bpl','BPL (दारिद्र्य रेषेखालील) दाखला','📋'],['nodue','येणे बाकी नाही दाखला','✅'],['niradhar','निराधार दाखला','👴']];
+function dkName(k){var x=DKT.filter(function(t){return t[0]===k;})[0];return x?x[1]:'दाखला';}
+function dkList(){ // ग्रामपंचायतीने प्रकाशित केलेले (शुल्कासह); जुनी माहिती असेल तर सर्व ७ प्रकार ₹२०
+  var d=(CFG&&CFG.dtypes)||null;
+  if(d&&d.length)return d.map(function(x){return {k:x.k,t:x.t||dkName(x.k),fee:+x.fee};});
+  return DKT.map(function(x){return {k:x[0],t:x[1],fee:20};});}
+// 👥 ग्रामपंचायतीला "ॲप वापरकर्ते" यादी दिसण्यासाठी — नाव + मोबाईल स्वतःच्या नोंदीत (gpapp_users/uid) जतन करतो (फक्त हेच दोन + वेळ)
+function regUser(){
+  if(!SES||!SES.uid||!GP)return;var k='GPAPP_REG_'+SES.uid,first=!LS.g(k),now=new Date().toISOString();
+  var o={uid:SES.uid,mob:String(SES.mob||''),name:String(SES.name||''),wa:String(SES.wa||''),last:now};if(first)o.joined=now;
+  var f={},q=[];Object.keys(o).forEach(function(x){f[x]=fsEnc(o[x]);q.push('updateMask.fieldPaths='+encodeURIComponent(x));});
+  token().then(function(t){return http('PATCH',fsBase()+'/gpapp_users/'+encodeURIComponent(SES.uid)+'?'+q.join('&'),{fields:f},{Authorization:'Bearer '+t});}).then(function(){LS.s(k,1);},function(){});
+}
+function enter(){
+  $('chg').classList.add('hidden');$('lo').classList.remove('hidden');$('nav').classList.remove('hidden');$('ttl').textContent='🏛️ ग्रामपंचायत '+GP.v;
+  $('m').innerHTML='<div class="card">⏳ माहिती आणत आहे…</div>';
+  try{regUser();}catch(e){}
+  fsGet('gpapp/cfg').then(function(c){CFG=c;LS.s('GPAPP_CFG_'+GP.p,c);},function(){CFG=LS.g('GPAPP_CFG_'+GP.p);}).then(function(){
+    if(CFG&&CFG.gp)$('ttl').textContent='🏛️ '+CFG.gp+(CFG.tal?' · '+CFG.tal:'');tab('home');ntStart();},function(){});
+}
+var DKSEL='';
+function navDraw(){var N=[['home','🏠','मुख्य'],['notice','📢','नोटीस बोर्ड'],['dakhla','📄','दाखला'],['sg','📝','घोषणा'],['tax','💰','कर'],['mine','📋','माझे'],['comp','📣','तक्रार'],['web','🌐','वेबसाईट']],un=ntUnread();
+  $('nav').innerHTML=N.map(function(x){return '<button class="'+(x[0]===TAB?'on':'')+'" onclick="tab(\''+x[0]+'\')"><span>'+x[1]+(x[0]==='notice'&&un?'<i class="bdg">'+un+'</i>':'')+'</span>'+x[2]+'</button>';}).join('');}
+function tab(t){TAB=t;navDraw();({home:vHome,notice:vNotice,dakhla:vDakhla,sg:vSG,nond:vNond,tax:vTax,mine:vMine,comp:vComp,web:vWeb})[t]();window.scrollTo(0,0);}
+function off(){return !CFG||CFG.on===false?'<div class="card"><div class="msg err">सध्या ही सेवा ग्रामपंचायतीने बंद ठेवली आहे किंवा माहिती उपलब्ध नाही.</div></div>':'';}
+// ── 🌦️ हवामान (home वर menu च्या खाली एका ओळीत) — OpenWeatherMap (गावाचे lat/lon CFG मध्ये असतील तर तेच, नाहीतर तालुका+जिल्ह्यावरून शोध); १ तास cache; नेट नसेल तर शेवटचे दिसते ──
+var WX_KEY='b49514c717e32754db5ef2f43c71e93c';
+function wxMr(m){return {Clear:'स्वच्छ आकाश',Clouds:'ढगाळ',Rain:'पाऊस',Drizzle:'रिमझिम',Thunderstorm:'वादळी पाऊस',Snow:'हिमवृष्टी',Mist:'धुके',Haze:'धुरकट',Fog:'दाट धुके',Smoke:'धूर',Dust:'धूळ',Sand:'वाळूची धूळ',Ash:'राख',Squall:'जोरदार वारे',Tornado:'चक्रीवादळ'}[m]||'हवामान';}
+function wxIc(m,id){if(id>=200&&id<300)return '⛈️';if(id>=300&&id<400)return '🌦️';if(id>=500&&id<600)return '🌧️';if(id>=600&&id<700)return '❄️';if(id>=700&&id<800)return '🌫️';if(id===800)return '☀️';if(id===801||id===802)return '⛅';return '☁️';}
+function wxTm(ts){try{return new Date(ts*1000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});}catch(e){return '';}}
+function wxLine(w){
+  var it=function(ic,lb,v,c){return '<div class="wxi"><span class="wxl">'+ic+' '+lb+'</span><b style="color:'+c+'">'+v+'</b></div>';};
+  var h='<div class="wxh"><span>📍 '+E(w.p||'')+' — आजचे हवामान</span>'+(w.u?'<span class="wxu">अपडेट: '+E(wxTm(w.u))+'</span>':'')+'</div>'+
+    '<div class="wxm"><div class="wxbig">'+(w.i||'🌡️')+' '+w.t+'°C</div><div class="wxd"><b>'+E(w.s)+'</b>'+(w.fl!=null?'<br>जाणवणारे तापमान '+w.fl+'°C':'')+(w.tmax!=null?'<br>किमान '+w.tmin+'° / कमाल '+w.tmax+'°':'')+'</div></div>'+
+    '<div class="wxg">'+it('🌧️','पावसाची शक्यता',w.r+'%','#ef6c00')+it('💧','आर्द्रता',w.h+'%','#6f42c1')+
+    (w.wd!=null?it('💨','वारा',w.wd+' किमी/तास','#0b5ed7'):'')+(w.cl!=null?it('☁️','ढग',w.cl+'%','#546e7a'):'')+
+    (w.pr!=null?it('🧭','दाब',w.pr+' hPa','#795548'):'')+(w.vi!=null?it('👁️','दृश्यमानता',w.vi+' किमी','#00796b'):'')+
+    (w.sr?it('🌅','सूर्योदय',E(wxTm(w.sr)),'#e65100'):'')+(w.ss?it('🌇','सूर्यास्त',E(wxTm(w.ss)),'#c2185b'):'')+'</div>';
+  if(w.f&&w.f.length)h+='<div class="wxf-t">पुढील काही तास</div><div class="wxf">'+w.f.map(function(x){return '<div class="wxs"><div class="wxst">'+E(wxTm(x.d))+'</div><div>'+(x.i||'')+'</div><b>'+x.t+'°</b><div class="wxsp">🌧️ '+x.r+'%</div></div>';}).join('')+'</div>';
+  return h;}
+function wxGet(){var ck='GPAPP_WX_'+(GP&&GP.p),c=LS.g(ck),box=$('wx');if(!box)return;
+  if(c&&c.w)box.innerHTML=wxLine(c.w);
+  if(c&&c.w&&c.w.f&&Date.now()-c.ts<3600000)return;
+  var lat=parseFloat(CFG&&CFG.wlat),lon=parseFloat(CFG&&CFG.wlon),place=(GP&&GP.v)||(CFG&&CFG.gp)||'';
+  var q=((CFG&&CFG.tal)||(GP&&GP.t)||'')+', '+((CFG&&CFG.dist)||(GP&&GP.d)||'')+', Maharashtra, IN';
+  var loc=(!isNaN(lat)&&!isNaN(lon))?Promise.resolve({lat:lat,lon:lon}):
+    fetch('https://api.openweathermap.org/geo/1.0/direct?q='+encodeURIComponent(q)+'&limit=1&appid='+WX_KEY).then(function(r){return r.json();}).then(function(g){return (g&&g.length)?{lat:g[0].lat,lon:g[0].lon}:{lat:17.96,lon:75.31};});
+  loc.then(function(p){var u='lat='+p.lat+'&lon='+p.lon+'&appid='+WX_KEY+'&units=metric';
+    return Promise.all([fetch('https://api.openweathermap.org/data/2.5/weather?'+u).then(function(r){return r.json();}),fetch('https://api.openweathermap.org/data/2.5/forecast?'+u).then(function(r){return r.json();})]);})
+  .then(function(a){var cu=a[0],fc=a[1];if(!cu||!cu.main)throw 0;
+    var wt=(cu.weather&&cu.weather[0])||{},fl=(fc&&fc.list)||[],r1=function(x){return Math.round(x*10)/10;};
+    var w={t:r1(cu.main.temp),fl:r1(cu.main.feels_like),tmin:Math.round(cu.main.temp_min),tmax:Math.round(cu.main.temp_max),s:wxMr(wt.main),i:wxIc(wt.main,wt.id),
+      r:Math.round(((fl[0]||{}).pop||0)*100),h:cu.main.humidity,wd:cu.wind?Math.round(cu.wind.speed*3.6):null,cl:cu.clouds?cu.clouds.all:null,pr:cu.main.pressure,
+      vi:cu.visibility!=null?Math.round(cu.visibility/100)/10:null,sr:cu.sys&&cu.sys.sunrise,ss:cu.sys&&cu.sys.sunset,p:place,u:Math.floor(Date.now()/1000),
+      f:fl.slice(0,5).map(function(x){var y=(x.weather&&x.weather[0])||{};return {d:x.dt,t:Math.round(x.main.temp),r:Math.round((x.pop||0)*100),i:wxIc(y.main,y.id)};})};
+    LS.s(ck,{ts:Date.now(),w:w});var b=$('wx');if(b){b.style.display='';b.innerHTML=wxLine(w);}},
+  function(){var b=$('wx');if(b&&!b.innerHTML)b.style.display='none';});}
+function homeGrid(){var un=0;try{un=ntUnread();}catch(e){}
+  var T=[['dakhla','📄','दाखला मागवा','#e3f0ff'],['sg','📝','स्वयंघोषणा-पत्र','#fff3e0'],['tax','💰','कर शोधा / भरा','#e6f4ea'],['comp','📣','तक्रार / सूचना','#fde8e8'],['mine','📋','माझ्या मागण्या / डाउनलोड','#e0f7fa'],['notice','📢','नोटीस बोर्ड','#fff8e1'],['web','🌐','वेबसाईट','#e8eaf6']];
+  return '<div class="grid3">'+T.map(function(x){return '<button class="tile" onclick="tab(\''+x[0]+'\')"><span class="ic" style="background:'+x[3]+'">'+x[1]+'</span><span class="lb">'+x[2]+'</span>'+(x[0]==='notice'&&un?'<i class="bdg">'+un+'</i>':'')+'</button>';}).join('')+'</div>';}
+function saveMyWa(){var w=(($('hwa')||{}).value||'').replace(/\D/g,'');if(!/^[6-9]\d{9}$/.test(w)){showToast('१० अंकी वैध WhatsApp नंबर भरा');return;}SES.wa=w;LS.s('GPAPP_WA_'+SES.mob,w);LS.s(sesKey(),SES);try{regUser();}catch(e){}vHome();}
+function saveMyName(){var n=($('hnn').value||'').trim();if(!n)return;SES.name=n;LS.s('GPAPP_NAME_'+SES.mob,n);LS.s(sesKey(),SES);try{regUser();}catch(e){}
+  try{http('POST',authUrl('update'),{idToken:SES.idToken,displayName:n,returnSecureToken:false});}catch(e){}vHome();}
+function vHome(){$('m').innerHTML='<div class="hello"><div class="hi">नमस्कार 🙏</div><div class="nm">'+(SES.name?E(SES.name):'नागरिक')+'</div><div class="mb">📱 '+E(SES.mob)+'</div></div><div id="hn"></div><div id="hc"></div>'+(SES.name?'':'<div class="card"><label style="margin-top:0">तुमचे नाव भरा (मुख्य पानावर दिसेल)</label><input id="hnn" autocomplete="name"><button class="p" onclick="saveMyName()">जतन करा</button></div>')+(SES.wa?'':'<div class="card"><label style="margin-top:0">📲 तुमचा WhatsApp नंबर भरा (दाखला / पावती यावर पाठवली जाईल)</label><input id="hwa" inputmode="numeric" maxlength="10" value="'+E(SES.mob||'')+'"><button class="p" onclick="saveMyWa()">जतन करा</button></div>')+homeGrid()+'<div class="wxc" id="wx">⏳ हवामान…</div>'+off();
+  try{wxGet();}catch(e){}
+  fsMineNond().then(function(l){var seen=LS.g('GPAPP_SEEN_'+GP.p)||[],h='';
+    l.forEach(function(r){if((r.status==='done'||r.status==='notfound')&&seen.indexOf(r.code)<0)h+=nondNote(r,true);});
+    if($('hn'))$('hn').innerHTML=h;},function(){});
+  fsMineComp().then(function(l){var seen=LS.g('GPAPP_SEENC_'+GP.p)||[],h='';
+    l.forEach(function(r){if(r.status==='resolved'&&seen.indexOf(r.code)<0)h+='<div class="msg ok">📣 तुमची '+(r.ct==='sugg'?'सूचना':'तक्रार')+' <b>'+E(r.code)+'</b> ('+E(r.subj)+') — ग्रामपंचायतीचे उत्तर: '+E(r.reply||'निकाली काढली')+'<div class="row" style="margin-top:8px"><button class="s" onclick="seenComp(\''+E(r.code)+'\')">ठीक आहे</button></div></div>';});
+    if($('hc'))$('hc').innerHTML=h;},function(){});}
+// ── मागणी क्रमांक: Dakhala0001 / Tax0001 / Nond0001 (gpapp_seq मध्ये राखून ठेवतो; दोन नागरिकांना एकच क्रमांक कधीच मिळत नाही) ──
+function seqName(pre,n){var t=String(n);while(t.length<4)t='0'+t;return pre+t;}
+function seqExists(pre,n){return fsGet('gpapp_seq/'+seqName(pre,n)).then(function(d){return !!d;});}
+function seqFindNext(pre){ // 1..N सर्व असतात (क्रम खंडित नाही) म्हणून exponential + binary शोध
+  var hint=+(LS.g('GPAPP_HINT_'+pre+GP.p)||0);
+  function first(){return hint>0?seqExists(pre,hint).then(function(e){return e?hint:0;}):Promise.resolve(0);}
+  return first().then(function(lo){
+    function grow(lo,step){return seqExists(pre,lo+step).then(function(e){return e?grow(lo+step,step*2):[lo,lo+step];});}
+    function bin(lo,hi){if(hi-lo<=1)return Promise.resolve(hi);var mid=Math.floor((lo+hi)/2);return seqExists(pre,mid).then(function(e){return e?bin(mid,hi):bin(lo,mid);});}
+    return grow(lo,1).then(function(r){return bin(r[0],r[1]);});
+  });
+}
+function seqReserve(pre){
+  function tryN(n,k){if(k>12)return Promise.reject(new Error('क्रमांक मिळाला नाही — पुन्हा प्रयत्न करा'));
+    return fsCreate('gpapp_seq',seqName(pre,n),{uid:SES.uid,ts:new Date().toISOString()}).then(function(){LS.s('GPAPP_HINT_'+pre+GP.p,n);return seqName(pre,n);},
+      function(e){if(e.http===409||/ALREADY_EXISTS/.test(e.message))return tryN(n+1,k+1);throw e;});}
+  return seqFindNext(pre).then(function(n){return tryN(n,0);});
+}
+function fsMineNond(){return token().then(function(t){return http('POST',fsBase()+':runQuery',{structuredQuery:{from:[{collectionId:'gpapp_nond'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:SES.uid}}}}},{Authorization:'Bearer '+t});}).then(function(r){
+  return (r||[]).filter(function(x){return x.document;}).map(function(x){return docOut(x.document);}).sort(function(a,b){return String(b.ts).localeCompare(String(a.ts));});});}
+function nondNote(r,home){
+  var t=dkName(r.dk),nm=E(r.name||'');
+  if(r.status==='done')return '<div class="msg ok">✅ <b>'+nm+'</b> ('+E(t)+') — तुमची नोंद केली आहे. आता <b>दाखला मागणी करा</b>.<div class="row" style="margin-top:8px"><button class="s" onclick="goDakhla(\''+E(r.dk)+'\')">📄 दाखला मागवा</button>'+(home?'<button class="s" onclick="seenNond(\''+E(r.code)+'\')">ठीक आहे</button>':'')+'</div></div>';
+  if(r.status==='notfound')return '<div class="msg err">❌ <b>'+nm+'</b> ('+E(t)+') — ग्रामपंचायत रजिस्टरमध्ये नोंद आढळली नाही.'+(r.note?' <br>'+E(r.note):'')+(home?'<div class="row" style="margin-top:8px"><button class="s" onclick="seenNond(\''+E(r.code)+'\')">ठीक आहे</button></div>':'')+'</div>';
+  return '<div class="msg inf">⏳ <b>'+nm+'</b> ('+E(t)+') — नोंद विनंती ग्रामपंचायतीकडे आहे.</div>';
+}
+function seenNond(c){var s=LS.g('GPAPP_SEEN_'+GP.p)||[];if(s.indexOf(c)<0)s.push(c);LS.s('GPAPP_SEEN_'+GP.p,s);vHome();}
+function goDakhla(k){DKSEL=k;tab('dakhla');}
+// ── UPI / भरणा ──
+function fmtAm(a){a=Math.round(+a*100)/100;return isNaN(a)?'0.00':a.toFixed(2);}
+function upiUrl(upi,amt,code){var c=CFG||{};return 'upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent(c.gp||'ग्रामपंचायत')+'&am='+encodeURIComponent(fmtAm(amt))+'&cu=INR&tn='+encodeURIComponent(code);}
+function upiQr(img){if(img.dataset.done)return;img.dataset.done='1';try{window.QRCode.toDataURL(img.dataset.u,{width:260,margin:2,errorCorrectionLevel:'M'},function(e,u){if(!e&&u){img.src=u;img.style.display='';}});}catch(e){}}
+function upiLink(amt,code){var c=CFG||{};return c.upi?('upi://pay?pa='+encodeURIComponent(c.upi)+'&pn='+encodeURIComponent(c.gp||'ग्रामपंचायत')+'&am='+encodeURIComponent(fmtAm(amt))+'&cu=INR&tn='+encodeURIComponent(code)):'';}
+function copyCode(c,sid){try{navigator.clipboard.writeText(c);}catch(e){}var el=$('cpm'+(sid||''));if(el)el.textContent='✅ कॉपी केले';}
+function payBox(amt,code,o){o=o||{};var c=CFG||{},upi=o.upi!=null?o.upi:c.upi,qr=o.qr!=null?o.qr:c.qr,
+  ul=upi?upiUrl(upi,amt,code):'',sid=o.sid||'';
+  return '<div class="card qr"><h2>💳 '+(o.title?E(o.title)+' — ':'')+'₹'+E(fmtAm(amt))+' भरा</h2>'+
+  '<div style="font-size:30px;font-weight:800;color:#0D2B5E;margin:4px 0">₹ '+E(fmtAm(amt))+'</div>'+
+  (ul?'<div class="msg ok" style="font-size:14px">या बटणाने / QR ने UPI ॲप उघडल्यावर <b>रक्कम ₹'+E(fmtAm(amt))+'</b> व टीप (<b>'+E(code)+'</b>) आपोआप भरलेली दिसेल.</div>'+
+     '<a href="'+E(ul)+'"><button class="p" style="margin-top:6px">📲 UPI ॲपमध्ये भरा — ₹'+E(fmtAm(amt))+' आपोआप भरलेले</button></a>'+
+     '<div style="margin-top:10px">किंवा दुसऱ्या फोनने हा QR स्कॅन करा (रक्कम आपोआप भरते):</div>'+
+     '<img data-u="'+E(ul)+'" alt="UPI QR ₹'+E(fmtAm(amt))+'" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" onload="upiQr(this)">'
+   :(qr?'<div class="msg err" style="font-size:14px">⚠️ ग्रामपंचायतीचा UPI ID Masters मध्ये भरलेला नसल्याने रक्कम आपोआप भरत नाही. खालील QR स्कॅन करून रक्कम <b>₹'+E(fmtAm(amt))+'</b> स्वतः टाका.</div>':''))+
+  '<div class="msg inf" style="font-size:14px;margin-top:8px">UPI मधील <b>टीप / Remarks / Note</b> मध्ये हा क्रमांक लिहा:<div style="font-size:24px;font-weight:700;letter-spacing:1px;margin:6px 0">'+E(code)+'</div><button class="s" onclick="copyCode(\''+E(code)+'\',\''+sid+'\')">📋 कॉपी करा</button> <span id="cpm'+sid+'"></span></div>'+
+  (qr?(upi?'<details style="margin-top:10px"><summary>ग्रामपंचायतीचा मूळ QR (रक्कम स्वतः टाकावी लागते)</summary><img src="'+E(qr)+'" alt="QR"></details>':'<div style="margin-top:10px">ग्रामपंचायतीचा QR स्कॅन करा (टीपेत क्रमांक व रक्कम स्वतः लिहा):</div><img src="'+E(qr)+'" alt="QR">'):(upi?'':'<div class="msg err">ग्रामपंचायतीने '+(o.title?E(o.title)+' चा ':'')+'QR / UPI ID अपलोड केलेला नाही</div>'))+(upi?'<div style="margin-top:6px">UPI ID: <b>'+E(upi)+'</b></div>':'')+'<small style="display:block;margin-top:6px">रक्कम बदलू नका. भरल्यानंतर खाली UTR / व्यवहार क्रमांक द्या. ग्रामपंचायत कार्यालय तपासून मंजूर करेल.</small></div>';}
+var CUR={shot:'',photo:'',code:'',key:''};
+function shotField(sid,title){sid=sid||'';var k='shot'+sid;return (title?'<h3 style="margin:10px 0 0;font-size:14px;color:#0D2B5E">'+E(title)+'</h3>':'')+'<label>UTR / व्यवहार क्रमांक (१२ अंकी)</label><input id="f-utr'+sid+'" inputmode="numeric" maxlength="30"><label>पेमेंट स्क्रीनशॉट (ऐच्छिक, UTR नसल्यास आवश्यक)</label><input type="file" accept="image/*" onchange="CUR.'+k+'=\'\';var f=this.files[0];if(f)pickImg(f,1000,0.7,function(u){CUR.'+k+'=u;msg(\'f-sm'+sid+'\',u?\'✅ स्क्रीनशॉट जोडला\':\'❌ इमेज वाचता आली नाही\',u?\'ok\':\'err\');})"><div id="f-sm'+sid+'"></div>';}
+// ── खऱ्या नोंदींची यादी (ग्रामपंचायतीने सॉफ्टवेअरमधून पाठवलेली) — शोधासाठी ──
+var IDXM={};
+function normQ(s){return String(s==null?'':s).toLowerCase().replace(/[०-९]/g,function(c){return String('०१२३४५६७८९'.indexOf(c));}).replace(/\s+/g,' ').trim();}
+function loadKind(kind,force){
+  var c=IDXM[kind];if(c&&!force&&c.p&&Date.now()-c.t<8000)return c.p; // झटपट सलग शोधांसाठी ८ सेकंद; त्यानंतर नेहमी ताजेपणा तपासतो
+  var prev=(c&&c.v)||null;
+  var p=fsGet('gpapp/idx').then(function(meta){var n=meta&&meta['c_'+kind];if(!n&&n!==0)return null;
+    if(prev&&!force&&prev.upd===meta.upd&&prev.cnt===n)return prev; // यादी बदललेली नाही — पुन्हा डाउनलोड नाही (Firestore reads वाचतात)
+    var ps=[];for(var i=0;i<n;i++)ps.push(fsGet('gpapp_idx/'+kind+'_'+i));
+    return Promise.all(ps).then(function(docs){var rows=[];docs.forEach(function(d){try{rows=rows.concat(JSON.parse((d&&d.d)||'[]'));}catch(e){}});
+      var v={rows:rows.map(function(r){return {r:r,h:normQ(kind==='n8'?r.slice(0,5).join(' '):r.join(' '))};}),upd:meta.upd,fmt:meta.fmt||1,cnt:n};
+      if(IDXM[kind])IDXM[kind].v=v;return v;});
+  });
+  IDXM[kind]={t:Date.now(),p:p,v:prev};p.catch(function(){IDXM[kind]={t:0,p:null,v:prev};});return p;
+}
+function dmy(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?m[3]+'-'+m[2]+'-'+m[1]:(s||'');}
+function rowView(kind,r){ // {t: शीर्षक, s: उपशीर्षक}
+  if(kind==='n8')return {t:r[1],s:(r.mem?'📦 '+r.mem.length+' मिळकती एकत्र · ':'')+'अ.क्र. '+r[0]+(r[3]?' · मिळकत '+r[3]:'')+(r[4]?' · '+r[4]:'')+(r[2]&&r[2]!==r[1]?' · भोगवटदार: '+r[2]:'')};
+  if(kind==='birth')return {t:r[1],s:'जन्म: '+dmy(r[2])+(r[3]?' · वडील: '+r[3]:'')+(r[4]?' · आई: '+r[4]:'')};
+  if(kind==='death')return {t:r[1],s:'मृत्यू: '+dmy(r[2])+(r[3]?' · वडील: '+r[3]:'')+(r[4]?' · पती/पत्नी: '+r[4]:'')};
+  if(kind==='vivah')return {t:r[1]+' व '+r[2],s:'विवाह: '+dmy(r[3])};
+  if(kind==='bpl')return {t:r[1],s:(r[2]?'दा.रे. यादी क्र. '+r[2]:'')+(r[3]?' · कालावधी '+r[3]:'')};
+  if(kind==='nodue')return {t:r[1],s:'येणे बाकी नाही दाखला'};
+  return {t:r[1],s:r[2]?'वय '+r[2]:''};
+}
+function dueRaw(r){if(!(r.length>=7&&r[5]!=null&&r[6]!=null))return null;var o={p:+r[5]||0,c:+r[6]||0};
+  if(r.length>=11){o.g={p:+r[7]||0,c:+r[8]||0};o.w={p:+r[9]||0,c:+r[10]||0};} // ग्रामनिधी (घरपट्टी) व पाणीपट्टी वेगळी
+  return o;}
+function dueOf(r){
+  if(r.mem){ // एकाच व्यक्तीच्या (मालक+भोगवटादार) अनेक मिळकती — बेरीज
+    var t=null;for(var i=0;i<r.mem.length;i++){var x=dueRaw(r.mem[i]);if(!x)return null;
+      if(!t)t={p:0,c:0,g:x.g?{p:0,c:0}:null,w:x.w?{p:0,c:0}:null};
+      t.p+=x.p;t.c+=x.c;if(t.g&&x.g){t.g.p+=x.g.p;t.g.c+=x.g.c;}if(t.w&&x.w){t.w.p+=x.w.p;t.w.c+=x.w.c;}}
+    if(t&&!t.g)delete t.g;if(t&&!t.w)delete t.w;
+    return t?adjDue(t,r.anoList):null;}
+  var o=dueRaw(r);return o?adjDue(o,String(r[0])):null;}
+// ── थकबाकी "लाइव्ह": यादीतील रकमेतून आधी भरलेले पण यादीत अजून न उतरलेले भरणे वजा ──
+//   • ⏳ पडताळणीसाठी प्रलंबित (paid_pending)  • ✅ मंजूर, पण यादी (upd) नंतर मंजूर झालेले
+var MYT={t:0,l:[],upd:''};
+function refreshMyTax(upd,force){MYT.upd=upd||'';if(!force&&Date.now()-MYT.t<10000)return Promise.resolve();
+  return fsMine().then(function(l){MYT.l=l||[];MYT.t=Date.now();},function(){});}
+// 🎁 कर सवलत योजना — ग्रामपंचायतीच्या वेबसाईटवरील सवलत चालू असेल (आजची तारीख योजनेच्या कालावधीत) तरच दिसते; बंद असल्यास नेहमीप्रमाणे
+function discNow(){var c=(CFG&&CFG.disc)||null;if(!c||!c.on)return null;var t=new Date().toISOString().slice(0,10);
+  if(c.from&&t<c.from)return null;if(c.to&&t>c.to)return null;var pm=+c.pm||0,pc=+c.pc||0;return (pm>0||pc>0)?{pm:pm,pc:pc,to:c.to||'',note:c.note||''}:null;}
+function discPay(x,d){return Math.round((x.p||0)*(1-d.pm/100)+(x.c||0)*(1-d.pc/100));}
+function myTaxAdj(ano){var a={g:0,w:0,t:0,pend:0,appr:0},set=String(ano).split(',');
+  (MYT.l||[]).forEach(function(q){if(q.kind!=='tax')return;
+    var ids=q.anos?String(q.anos).split(','):[String(q.pno)],hit=false;ids.forEach(function(x){if(set.indexOf(x)>=0)hit=true;});if(!hit)return;
+    var pend=q.status==='paid_pending',appr=q.status==='approved'&&MYT.upd&&String(q.decidedAt||'')>String(MYT.upd);
+    if(!pend&&!appr)return;
+    var g=Math.round(+q.amtGh||0),w=Math.round(+q.amtPa||0),sp=(q.amtGh!=null||q.amtPa!=null);
+    if(sp){a.g+=g+Math.round(+q.sutGh||0);a.w+=w+Math.round(+q.sutPa||0);}else a.t+=Math.round(+q.amount||0); // सवलतीसह भरलेल्या भरण्यात सवलतही फेडलेली धरतो
+    if(pend)a.pend+=sp?g+w:Math.round(+q.amount||0);else a.appr+=sp?g+w:Math.round(+q.amount||0);});
+  return a;}
+function cutDue(x,m){var u=Math.min(m,x.p);x.p-=u;m-=u;var v=Math.min(m,x.c);x.c-=v;return m-v;}
+function adjDue(o,ano){var a=myTaxAdj(ano);o.pend=a.pend;o.appr=a.appr;if(!(a.g||a.w||a.t))return o;
+  if(o.g&&o.w){o.g={p:o.g.p,c:o.g.c};o.w={p:o.w.p,c:o.w.c};
+    var rest=a.t;rest=cutDue(o.g,a.g+rest);cutDue(o.w,a.w+rest);
+    o.p=o.g.p+o.w.p;o.c=o.g.c+o.w.c;}
+  else{cutDue(o,a.g+a.w+a.t);}
+  return o;}
+var SRCH={kind:'',res:[],tok:0};
+// कर शोध: ज्या मिळकतींचा गट (r[12] = "1,4,2") आहे त्या सर्व एकाच ओळीत — थकबाकीची बेरीज
+function groupTax(res,ix){var out=[],seen={},by={};
+  ix.rows.forEach(function(x){by[String(x.r[0])]=x.r;});
+  res.forEach(function(r){var g=r[12];
+    if(!g){out.push(r);return;}
+    if(seen[g])return;seen[g]=1;
+    var ls=String(g).split(','),mem=[];ls.forEach(function(a){if(by[a]&&by[a][11]!=='X')mem.push(by[a]);});
+    if(mem.length<2){out.push(r);return;}
+    var roads=[],pn=[];mem.forEach(function(m){if(m[4]&&roads.indexOf(m[4])<0)roads.push(m[4]);if(m[3]&&pn.indexOf(m[3])<0)pn.push(m[3]);});
+    var m0=mem[0],nr=[mem.map(function(m){return m[0];}).join(','),m0[1],m0[2],pn.join(', '),roads.join(', ')];
+    nr.mem=mem;nr.anoList=nr[0];out.push(nr);});
+  return out;}
+function doSearch(kind,q,outId,pickFn,limit){
+  var o=$(outId);if(!o)return;q=normQ(q);
+  if(q.length<2){o.innerHTML='<small>कमीत कमी २ अक्षरे टाका</small>';SRCH.res=[];return;}
+  var tok=++SRCH.tok;o.innerHTML='<small>⏳ शोधत आहे…</small>';
+  loadKind(kind).then(function(ix){return kind==='n8'&&ix?refreshMyTax(ix.upd).then(function(){return ix;}):ix;}).then(function(ix){if(tok!==SRCH.tok)return;
+    if(!ix){o.innerHTML='<div class="msg inf">ग्रामपंचायतीने अजून ही यादी ॲपवर पाठवलेली नाही. कृपया ग्रामपंचायत कार्यालयाशी संपर्क करा.</div><div style="margin-top:6px">'+nofoundBtn(kind)+'</div>';return;}
+    var toks=q.split(' '),res=[];
+    for(var i=0;i<ix.rows.length;i++){var x=ix.rows[i],ok=true;if(kind==='n8'&&pickFn==='taxPick'&&x.r[11]==='X')continue; // कर सवलत मालमत्ता कर यादीत नाहीत
+      for(var k=0;k<toks.length;k++){if(x.h.indexOf(toks[k])<0){ok=false;break;}}if(ok){res.push(x.r);if(res.length>=(limit||30)+1)break;}}
+    if(kind==='n8'&&pickFn==='taxPick')res=groupTax(res,ix);
+    SRCH.res=res.slice(0,limit||30);SRCH.kind=kind;
+    if(!res.length){o.innerHTML='<div class="msg err">"'+E(q)+'" या नावाची नोंद सापडली नाही.</div><div id="nofound"></div>';var nf=$('nofound');if(nf)nf.innerHTML=nofoundBtn(kind);return;}
+    o.innerHTML=SRCH.res.map(function(r,i){var v=rowView(kind,r),du=kind==='n8'?dueOf(r):null;
+      return '<div class="card" style="margin:8px 0;padding:10px"><b>'+E(v.t)+'</b><div><small>'+E(v.s)+'</small></div>'+(du?'<div style="margin-top:4px;font-size:13px">थकबाकी: मागील ₹'+du.p+' · चालू ₹'+du.c+' · <b>एकूण ₹'+(du.p+du.c)+'</b></div>':'')+
+        '<button class="s" style="margin-top:6px" onclick="'+pickFn+'('+i+')">✔ हीच नोंद निवडा</button></div>';}).join('')+(res.length>(limit||30)?'<small>अजून नोंदी आहेत — नाव आणखी अचूक टाका.</small>':'')+'<div id="nofound" style="margin-top:6px">'+nofoundBtn(kind)+'</div>';
+  },function(e){if(tok===SRCH.tok)o.innerHTML='<div class="msg err">'+E(errText(e))+'</div>';});
+}
+function nofoundBtn(kind){return '';} // नवीन नोंद मागणी बंद — फक्त ग्रामपंचायतीकडील नोंदींचेच दाखले
+function goNond(k){DKSEL=k;tab('nond');}
+var _dt;function debounce(fn){clearTimeout(_dt);_dt=setTimeout(fn,300);}
+// ── 📄 दाखला (नोंद-आधारित) ──
+function vDakhla(){
+  var list=dkList();if(!CFG||CFG.on===false){$('m').innerHTML=off();return;}
+  CUR={shot:'',photo:'',code:'',key:''};var sel=DKSEL||list[0].k;DKSEL='';
+  $('m').innerHTML='<div class="card"><h2>📄 ऑनलाइन दाखला मागणी</h2><div class="msg inf" style="margin:0 0 6px">आधी तुमचे नाव ग्रामपंचायतीच्या नोंदीतून शोधा. नोंद असेल तरच दाखला मागता येतो; नोंद नसेल तर "➕ नोंद करून द्या" वापरा.</div>'+
+    '<label>दाखल्याचा प्रकार</label><select id="d-k" onchange="dkChange()">'+list.map(function(t){return '<option value="'+E(t.k)+'" data-fee="'+t.fee+'"'+(t.k===sel?' selected':'')+'>'+E(t.t)+' — ₹'+t.fee+'</option>';}).join('')+'</select>'+
+    '<label>नाव / अ.क्र. / क्रमांक टाकून शोधा</label><input id="d-q" placeholder="उदा. रमेश पाटील" oninput="debounce(dkSearch)" autocomplete="off"><div id="d-res" style="margin-top:6px"></div></div><div id="d-sel"></div><div id="payStep"></div>';
+}
+function dkChange(){CUR={shot:'',photo:'',code:'',key:''};$('d-sel').innerHTML='';$('payStep').innerHTML='';dkSearch();}
+function dkSearch(){if(CUR.code)return;doSearch($('d-k').value,$('d-q').value,'d-res','dkPick');}
+function dkPick(i){
+  if(CUR.code)return;var r=SRCH.res[i],kind=SRCH.kind;if(!r)return;var v=rowView(kind,r),o=$('d-k').selectedOptions[0],fee=+o.getAttribute('data-fee')||0;
+  CUR.dk=kind;CUR.rk=String(r[0]);CUR.rname=v.t;CUR.rinfo=v.s;CUR.fee=fee;
+  $('d-res').innerHTML='';
+  $('d-sel').innerHTML='<div class="card"><h2>निवडलेली नोंद</h2><div class="msg ok" style="margin:0"><b>'+E(v.t)+'</b><div style="font-size:13px">'+E(v.s)+'</div></div>'+
+    '<label>अर्जदाराचे (तुमचे) पूर्ण नाव</label><input id="d-n" value="'+E(SES.name)+'"><div id="f-m0"></div><button class="p" id="f-b0" onclick="dakhlaNext()">पुढे — '+(fee>0?'भरणा करा ➜':'मागणी सादर करा ➜')+'</button><button class="s" style="width:100%;margin-top:8px" onclick="dkChange()">दुसरी नोंद निवडा</button></div>';
+  window.scrollTo(0,document.body.scrollHeight);
+}
+function dakhlaNext(){
+  var n=($('d-n').value||'').trim();if(!n)return msg('f-m0','अर्जदाराचे नाव भरा','err');
+  if(CUR.code)return;$('f-b0').disabled=true;msg('f-m0','⏳ क्रमांक तयार करत आहे…');
+  seqReserve('Dakhala').then(function(code){CUR.code=code;CUR.aname=n;msg('f-m0','');$('d-k').disabled=true;$('d-q').disabled=true;$('d-n').disabled=true;
+    $('payStep').innerHTML=(CUR.fee>0?payBox(CUR.fee,code):'<div class="card"><div class="msg ok">हा दाखला मोफत आहे — मागणी क्रमांक <b>'+E(code)+'</b></div></div>')+'<div class="card"><h2>भरणा तपशील</h2>'+(CUR.fee>0?shotField():'')+'<div id="f-m"></div><button class="p" id="f-b" onclick="dakhlaSend()">✅ मागणी सादर करा</button></div>';
+    $('f-b0').style.display='none';window.scrollTo(0,document.body.scrollHeight);},function(e){$('f-b0').disabled=false;msg('f-m0',errText(e),'err');});}
+function dakhlaSend(){
+  var fee=CUR.fee,utr=(($('f-utr')||{}).value||'').trim();
+  if(fee>0&&!utr&&!CUR.shot)return msg('f-m','UTR क्रमांक किंवा स्क्रीनशॉट द्या — भरणा केल्याशिवाय मागणी जतन होत नाही','err');
+  $('f-b').disabled=true;msg('f-m','⏳ पाठवत आहे…');
+  var d={uid:SES.uid,kind:'dakhla',dk:CUR.dk,rk:CUR.rk,rname:CUR.rname,rinfo:CUR.rinfo,code:CUR.code,fee:fee,name:CUR.aname,mob:SES.mob,utr:utr,shot:CUR.shot,status:'paid_pending',ts:new Date().toISOString()};
+  fsCreate('gpapp_req',CUR.code,d).then(function(){msg('f-m','✅ मागणी '+CUR.code+' सादर झाली. ग्रामपंचायत भरणा तपासून मंजूर करेल, मग "माझे" मध्ये दाखला डाउनलोड करा.','ok');setTimeout(function(){tab('mine');},1800);},
+    function(e){$('f-b').disabled=false;msg('f-m',errText(e),'err');});}
+// ── 📝 स्वयंघोषणापत्र (वेगळे; नोंद लागत नाही; सही/शिक्का लागत नाही) ──
+function vSG(){
+  var types=(CFG&&CFG.types)||[];if(!CFG||CFG.on===false||!types.length){$('m').innerHTML=off()||'<div class="card"><div class="msg inf">ग्रामपंचायतीने अजून स्वयंघोषणापत्रे सुरू केलेली नाहीत.</div></div>';return;}
+  CUR={shot:'',photo:'',code:'',key:''};
+  $('m').innerHTML='<div class="card"><h2>📝 स्वयंघोषणापत्र</h2><div class="msg inf" style="margin:0 0 6px">तुमची माहिती भरा — स्वयंघोषणापत्र PDF (प्रिंट) स्वरूपात मिळेल. यावर सही/शिक्का नसतो; प्रिंट काढून स्वतः सही करा.</div><label>स्वयंघोषणापत्राचा प्रकार</label><select id="f-t">'+types.map(function(t){return '<option value="'+t.i+'" data-fee="'+t.fee+'">'+E(t.t)+(t.fee>0?' — ₹'+t.fee:' — मोफत')+'</option>';}).join('')+'</select>'+
+   '<label>अर्जदाराचे पूर्ण नाव</label><input id="f-n" value="'+E(SES.name)+'"><label>वडिलांचे / पतीचे नाव</label><input id="f-fa"><label>नाते</label><select id="f-rel"><option>मुलगा</option><option>मुलगी</option><option>पत्नी</option></select><label>वय</label><input id="f-age" inputmode="numeric" maxlength="3"><label>व्यवसाय</label><input id="f-occ"><label>आधार क्रमांक (ऐच्छिक)</label><input id="f-ad" inputmode="numeric" maxlength="12"><label>पत्ता</label><textarea id="f-ad2" rows="2"></textarea>'+
+   '<label>फोटो (ऐच्छिक)</label><input type="file" accept="image/*" onchange="var f=this.files[0];if(f)pickImg(f,300,0.8,function(u){CUR.photo=u;})"><div id="f-m0"></div><button class="p" id="f-b0" onclick="sgNext()">पुढे ➜</button></div><div id="payStep"></div>';}
+function sgNext(){
+  var o=$('f-t').selectedOptions[0],fee=+o.getAttribute('data-fee')||0,n=($('f-n').value||'').trim();
+  if(!n)return msg('f-m0','नाव भरा','err');if(!($('f-fa').value||'').trim())return msg('f-m0','वडिलांचे/पतीचे नाव भरा','err');
+  if(CUR.code)return;$('f-b0').disabled=true;msg('f-m0','⏳ क्रमांक तयार करत आहे…');
+  var go=function(code){CUR.code=code;CUR.fee=fee;CUR.type=+o.value;msg('f-m0','');$('f-t').disabled=true;
+    $('payStep').innerHTML=(fee>0?payBox(fee,code):'<div class="card"><div class="msg ok">हे स्वयंघोषणापत्र मोफत आहे — मागणी क्रमांक <b>'+E(code)+'</b></div></div>')+'<div class="card"><h2>'+(fee>0?'भरणा तपशील':'मागणी')+'</h2>'+(fee>0?shotField():'')+'<div id="f-m"></div><button class="p" id="f-b" onclick="sgSend()">✅ मागणी सादर करा</button></div>';
+    $('f-b0').style.display='none';window.scrollTo(0,document.body.scrollHeight);};
+  seqReserve('Dakhala').then(go,function(e){$('f-b0').disabled=false;msg('f-m0',errText(e),'err');});}
+function sgSend(){
+  var fee=CUR.fee,utr=(($('f-utr')||{}).value||'').trim(),n=($('f-n').value||'').trim();
+  if(fee>0&&!utr&&!CUR.shot)return msg('f-m','UTR क्रमांक किंवा स्क्रीनशॉट द्या — भरणा केल्याशिवाय मागणी जतन होत नाही','err');
+  $('f-b').disabled=true;msg('f-m','⏳ पाठवत आहे…');
+  var d={uid:SES.uid,kind:'dakhla',dk:'sg',code:CUR.code,type:CUR.type,fee:fee,name:n,father:$('f-fa').value.trim(),rel:$('f-rel').value,age:$('f-age').value.trim(),occ:$('f-occ').value.trim(),aadh:$('f-ad').value.trim(),addr:$('f-ad2').value.trim(),mob:SES.mob,utr:utr,shot:CUR.shot,photo:CUR.photo,status:'paid_pending',ts:new Date().toISOString()};
+  fsCreate('gpapp_req',CUR.code,d).then(function(){msg('f-m','✅ मागणी '+CUR.code+' सादर झाली. ग्रामपंचायत तपासून मंजूर करेल, मग "माझे" मध्ये स्वयंघोषणापत्र डाउनलोड करा.','ok');setTimeout(function(){tab('mine');},1800);},
+    function(e){$('f-b').disabled=false;msg('f-m',errText(e),'err');});}
+// ── ➕ नोंद करून द्या (नोंद नसल्यास सर्व माहिती भरून पाठवा; भरणा नाही) ──
+function F(i,l,r,t,o){return {i:i,l:l,r:r?1:0,t:t||'',o:o||null};}
+var SEX=[['पुरुष|Male','पुरुष / Male'],['स्त्री|Female','स्त्री / Female']];
+var NOND_DEF={
+ n8:{name:'n8-owner',f:[F('n8-owner','मालकाचे नाव *',1),F('n8-occ','भोगवटधारकाचे नाव (मालकापेक्षा वेगळे असल्यास)'),F('n8-road','रस्त्याचे / गल्लीचे नाव'),F('n8-pno','मिळकत (घर) नंबर — माहीत असल्यास'),F('n8-gat','गट नंबर (७/१२) — असल्यास'),
+   F('x-type','इमारतीचा प्रकार',1,'sel',[['कच्चे घर','कच्चे घर'],['अर्ध पक्के घर','अर्ध पक्के घर'],['इतर पक्के घर','इतर पक्के घर'],['आर.सी.सी. पद्धतीचे घर','आर.सी.सी. पद्धतीचे घर'],['पडसर / खुली जागा','पडसर / खुली जागा']]),
+   F('x-len','इमारतीची लांबी (फूट)',0,'num'),F('x-wid','इमारतीची रुंदी (फूट)',0,'num'),F('x-byr','बांधकामाचे वर्ष (उदा. 2005)',0,'num'),F('n8-pp','जागेची एकूण लांबी — पूर्व-पश्चिम (फूट)',0,'num'),F('n8-ud','जागेची एकूण रुंदी — उत्तर-दक्षिण (फूट)',0,'num'),
+   F('n8-east','चतुःसीमा — पूर्व'),F('n8-west','चतुःसीमा — पश्चिम'),F('n8-south','चतुःसीमा — दक्षिण'),F('n8-north','चतुःसीमा — उत्तर'),F('n8-wa','WhatsApp नंबर'),F('n8-note','शेरा / अधिक माहिती')]},
+ birth:{name:'b-name',f:[F('b-name','बाळाचे नाव (मराठी) *',1),F('b-name-e','Name of Child (English)'),F('b-sex','लिंग *',1,'sel',SEX),F('b-dob','जन्म तारीख *',1,'date'),F('b-place','जन्म ठिकाण (मराठी)'),F('b-place-e','Place of Birth (English)'),
+   F('b-mother','आईचे पूर्ण नाव (मराठी) *',1),F('b-mother-e','Full Name of Mother (English)'),F('b-mother-aadhaar','आईचा आधार क्र.'),F('b-father','वडिलांचे पूर्ण नाव (मराठी) *',1),F('b-father-e','Full Name of Father (English)'),F('b-father-aadhaar','वडिलांचा आधार क्र.'),
+   F('b-addr','जन्माच्या वेळी पत्ता (मराठी)'),F('b-addr-e','Address at Birth (English)'),F('b-paddr','कायमचा पत्ता (मराठी)'),F('b-paddr-e','Permanent Address (English)'),F('b-note','शेरा / अधिक माहिती')]},
+ death:{name:'d-name',f:[F('d-name','मृताचे नाव (मराठी) *',1),F('d-name-e','Name (English)'),F('d-sex','लिंग *',1,'sel',SEX),F('d-dod','मृत्यू दिनांक *',1,'date'),F('d-age','मृत व्यक्तीचे वय',0,'num'),
+   F('d-age-unit','वयाचे एकक',0,'sel',[['वर्षे|YEARS','वर्षे / Years'],['महिने|MONTHS','महिने / Months'],['दिवस|DAYS','दिवस / Days'],['तास|HOURS','तास / Hours']]),F('d-aadhaar','मृत व्यक्तीचा आधार क्र.'),
+   F('d-father','वडिलांचे नाव (मराठी)'),F('d-father-e','Father\'s Name (English)'),F('d-mother','आईचे नाव (मराठी)'),F('d-mother-e','Mother\'s Name (English)'),F('d-spouse','पती / पत्नीचे नाव (मराठी)'),F('d-spouse-e','Husband / Wife Name (English)'),
+   F('d-place','मृत्यू ठिकाण (मराठी)'),F('d-place-e','Place of Death (English)'),F('d-addr','मृत्यू समयीचा पत्ता (मराठी)'),F('d-addr-e','Address at Death (English)'),F('d-paddr','कायमचा पत्ता (मराठी)'),F('d-paddr-e','Permanent Address (English)'),F('d-note','शेरा / अधिक माहिती')]},
+ vivah:{name:'v-h-name',f:[F('v-h-name','पतीचे नाव (मराठी) *',1),F('v-h-name-e','Husband Name (English)'),F('v-h-addr','पतीचा पत्ता'),F('v-h-aadhaar','पतीचा आधार क्र.'),F('v-w-name','पत्नीचे नाव (मराठी) *',1),F('v-w-name-e','Wife Name (English)'),F('v-w-addr','पत्नीचा पत्ता'),F('v-w-aadhaar','पत्नीचा आधार क्र.'),
+   F('v-date','विवाह दिनांक *',1,'date'),F('v-place','विवाह ठिकाण (मराठी)'),F('v-place-e','Place (English)'),F('v-note','शेरा / अधिक माहिती')]},
+ bpl:{name:'bpl-name',f:[F('bpl-name','नाव (मराठी) *',1),F('bpl-name-e','Name (English)'),F('bpl-no','दारिद्र्य रेषा यादी क्रमांक (माहीत असल्यास)'),F('bpl-period','BPL कालावधी (उदा. 2002 - 2007)')]},
+ nodue:{name:'nd-name',f:[F('nd-name','नाव (मराठी) *',1),F('nd-name-e','Name (English)'),F('x-pno','घर / मिळकत नंबर किंवा अ.क्र. (माहीत असल्यास)')]},
+ niradhar:{name:'nr-name',f:[F('nr-name','नाव (मराठी) *',1),F('nr-name-e','Name (English)'),F('nr-age','वय *',1,'num')]}
+};
+var NK='birth';
+function vNond(){
+  if(!CFG||CFG.on===false){$('m').innerHTML=off();return;}
+  if(DKSEL){NK=DKSEL;DKSEL='';}
+  $('m').innerHTML='<div class="card"><h2>➕ नोंद करून द्या</h2><div class="msg inf" style="margin:0 0 6px">तुमचे नाव शोधूनही नोंद दिसली नाही तर इथे सर्व माहिती भरून पाठवा. ग्रामपंचायत नोंद करेल; "नोंद केली" किंवा "रजिस्टरमध्ये नोंद नाही" असा संदेश तुम्हाला मुख्य पानावर व "माझे" मध्ये दिसेल. नोंद झाल्यावर दाखला मागता येतो. (यासाठी शुल्क नाही.)</div>'+
+   '<label>कशाची नोंद?</label><select id="nk" onchange="NK=this.value;nondForm()">'+DKT.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===NK?' selected':'')+'>'+E(t[1].replace(' दाखला','').replace(' उतारा',' (मालमत्ता)'))+'</option>';}).join('')+'</select><div id="nf"></div></div><div id="nl"></div>';
+  nondForm();nondList();
+}
+function nondForm(){
+  var def=NOND_DEF[NK];$('nf').innerHTML=def.f.map(function(x){var id='nx-'+x.i;
+    if(x.t==='sel')return '<label>'+E(x.l)+'</label><select id="'+id+'">'+(x.r?'<option value="">— निवडा —</option>':'<option value="">—</option>')+x.o.map(function(o){return '<option value="'+E(o[0])+'">'+E(o[1])+'</option>';}).join('')+'</select>';
+    return '<label>'+E(x.l)+'</label><input id="'+id+'"'+(x.t==='date'?' type="date"':'')+(x.t==='num'?' inputmode="numeric"':'')+' autocomplete="off">';}).join('')+
+    '<div id="nm"></div><button class="p" id="nb" onclick="nondSend()">✅ नोंद विनंती पाठवा</button>';
+}
+function nondSend(){
+  var def=NOND_DEF[NK],f=[],miss=null;
+  def.f.forEach(function(x){var v=($('nx-'+x.i).value||'').trim();if(x.r&&!v&&!miss)miss=x.l.replace(' *','');if(v)f.push({i:x.i,l:x.l.replace(' *',''),v:v});});
+  if(miss)return msg('nm','"'+miss+'" भरा','err');
+  var nm=(f.filter(function(x){return x.i===def.name;})[0]||{}).v||'';
+  $('nb').disabled=true;msg('nm','⏳ क्रमांक तयार करत आहे…');
+  seqReserve('Nond').then(function(code){
+    return fsCreate('gpapp_nond',code,{uid:SES.uid,kind:'nond',code:code,dk:NK,name:nm,applicant:SES.name||'',mob:SES.mob,f:f,status:'pending',ts:new Date().toISOString()}).then(function(){
+      msg('nm','✅ विनंती '+code+' पाठवली. ग्रामपंचायत नोंद करून कळवेल.','ok');setTimeout(function(){if(TAB==='nond')vNond();},1500);});
+  }).then(null,function(e){$('nb').disabled=false;msg('nm',errText(e),'err');});
+}
+function nondList(){fsMineNond().then(function(l){if(!$('nl'))return;
+  $('nl').innerHTML=l.length?'<div class="card"><h2>माझ्या नोंद विनंत्या</h2>'+l.map(function(r){return '<div style="margin-bottom:6px"><small>'+E(r.code)+' · '+E(dmy(String(r.ts).slice(0,10)))+'</small>'+nondNote(r,false)+'</div>';}).join('')+'</div>':'';},function(){});}
+// ── 📣 तक्रार / सूचना (गावकरी ग्रामपंचायतीला तक्रार किंवा सूचना पाठवतो; भरणा नाही) ──
+var CMPT=[['water','💧 पाणीपुरवठा'],['road','🛣️ रस्ते / गटारे'],['light','💡 दिवाबत्ती (स्ट्रीट लाईट)'],['clean','🧹 स्वच्छता / कचरा'],['tax','🏠 घरपट्टी / कर'],['svc','📄 दाखला / कार्यालयीन सेवा'],['other','इतर']];
+function cmpCatName(k){var x=CMPT.filter(function(t){return t[0]===k;})[0];return x?x[1]:'';}
+function fsMineComp(){return token().then(function(t){return http('POST',fsBase()+':runQuery',{structuredQuery:{from:[{collectionId:'gpapp_comp'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:SES.uid}}}}},{Authorization:'Bearer '+t});}).then(function(r){
+  return (r||[]).filter(function(x){return x.document;}).map(function(x){return docOut(x.document);}).sort(function(a,b){return String(b.ts).localeCompare(String(a.ts));});});}
+function seenComp(c){var s=LS.g('GPAPP_SEENC_'+GP.p)||[];if(s.indexOf(c)<0)s.push(c);LS.s('GPAPP_SEENC_'+GP.p,s);vHome();}
+function vComp(){
+  if(!CFG||CFG.on===false){$('m').innerHTML=off();return;}
+  CUR={shot:'',photo:'',code:'',key:''};
+  $('m').innerHTML='<div class="card"><h2>📣 तक्रार / सूचना</h2><div class="msg inf" style="margin:0 0 6px">गावातील समस्येची तक्रार किंवा गावाच्या भल्यासाठी सूचना ग्रामपंचायतीकडे पाठवा. ग्रामपंचायतीचे उत्तर मुख्य पानावर व खाली "माझ्या तक्रारी / सूचना" मध्ये दिसेल. (यासाठी शुल्क नाही.)</div>'+
+   '<label>काय पाठवायचे आहे?</label><select id="cm-t"><option value="comp">📣 तक्रार</option><option value="sugg">💡 सूचना</option></select>'+
+   '<label>विषयाचा प्रकार</label><select id="cm-c">'+CMPT.map(function(t){return '<option value="'+t[0]+'">'+E(t[1])+'</option>';}).join('')+'</select>'+
+   '<label>विषय (थोडक्यात) *</label><input id="cm-s" maxlength="100" autocomplete="off" placeholder="उदा. मुख्य रस्त्यावरील दिवा बंद आहे">'+
+   '<label>तपशील *</label><textarea id="cm-d" rows="5" maxlength="1000" placeholder="काय अडचण आहे / तुमची सूचना काय आहे ते लिहा"></textarea>'+
+   '<label>ठिकाण / गल्ली (ऐच्छिक)</label><input id="cm-p" maxlength="100" autocomplete="off">'+
+   '<label>तुमचे नाव</label><input id="cm-n" value="'+E(SES.name)+'" autocomplete="name">'+
+   '<label>फोटो (ऐच्छिक)</label><input type="file" accept="image/*" onchange="CUR.photo=\'\';var f=this.files[0];if(f)pickImg(f,900,0.7,function(u){CUR.photo=u;msg(\'cm-pm\',u?\'✅ फोटो जोडला\':\'❌ इमेज वाचता आली नाही\',u?\'ok\':\'err\');})"><div id="cm-pm"></div>'+
+   '<div id="cm-msg"></div><button class="p" id="cm-b" onclick="compSend()">✅ पाठवा</button></div><div id="cl"></div>';
+  compList();
+}
+function compSend(){
+  var t=$('cm-t').value,c=$('cm-c').value,s=($('cm-s').value||'').trim(),d=($('cm-d').value||'').trim(),p=($('cm-p').value||'').trim(),n=($('cm-n').value||'').trim();
+  if(!s)return msg('cm-msg','विषय भरा','err');
+  if(!d)return msg('cm-msg','तपशील भरा','err');
+  $('cm-b').disabled=true;msg('cm-msg','⏳ क्रमांक तयार करत आहे…');
+  seqReserve('Comp').then(function(code){
+    var o={uid:SES.uid,kind:'comp',code:code,ct:t,cat:c,subj:s,msg:d,place:p,name:n||SES.name||'',mob:SES.mob,status:'pending',ts:new Date().toISOString()};
+    if(CUR.photo)o.photo=CUR.photo;
+    return fsCreate('gpapp_comp',code,o).then(function(){
+      msg('cm-msg','✅ '+(t==='sugg'?'सूचना':'तक्रार')+' '+code+' पाठवली. ग्रामपंचायत पाहून उत्तर देईल.','ok');
+      setTimeout(function(){if(TAB==='comp')vComp();},1500);});
+  }).then(null,function(e){$('cm-b').disabled=false;msg('cm-msg',errText(e),'err');});
+}
+function compNote(r){
+  var tn=r.ct==='sugg'?'💡 सूचना':'📣 तक्रार',st=r.status==='resolved'?'<span class="badge b-a">✅ निकाली</span>':'<span class="badge b-p">⏳ ग्रामपंचायतीकडे आहे</span>';
+  return '<div style="border-top:1px solid #eee;padding:8px 0"><div class="row"><b style="flex:1">'+tn+' · '+E(r.code)+'</b>'+st+'</div><div style="font-size:13.5px;margin-top:2px"><b>'+E(r.subj)+'</b></div><div style="font-size:13px;white-space:pre-wrap">'+E(r.msg)+'</div><small>'+E(cmpCatName(r.cat))+' · '+E(dmy(String(r.ts).slice(0,10)))+'</small>'+
+    (r.status==='resolved'&&r.reply?'<div class="msg ok">🏛️ ग्रामपंचायतीचे उत्तर: '+E(r.reply)+'</div>':'')+'</div>';
+}
+function compList(){fsMineComp().then(function(l){if(!$('cl'))return;
+  $('cl').innerHTML=l.length?'<div class="card"><h2>माझ्या तक्रारी / सूचना</h2><button class="s" style="width:100%;margin:4px 0 14px" onclick="compList()">🔄 ताजे करा</button>'+l.map(compNote).join('')+'</div>':'';},function(){});}
+// ── 💰 कर शोधा / भरा (खऱ्या नावांवरून थकबाकी) ──
+function vTax(){if(!CFG||CFG.on===false){$('m').innerHTML=off();return;}CUR={shot:'',photo:'',code:'',key:''};
+  $('m').innerHTML='<div class="card"><h2>💰 घरपट्टी / कर शोधा व भरा</h2><div class="msg inf" style="margin:0 0 6px">मालकाचे नाव, अ.क्र., मिळकत (घर) क्रमांक किंवा गल्लीच्या नावाने शोधा — थकबाकी दिसेल.</div><label>शोधा</label><input id="t-q" placeholder="उदा. पाटील किंवा 125" oninput="debounce(taxSearch)" autocomplete="off"><div id="t-res" style="margin-top:6px"></div></div><div id="t-sel"></div><div id="payStep"></div>';}
+function taxSearch(){if(CUR.code)return;doSearch('n8',$('t-q').value,'t-res','taxPick');var nf=$('nofound');}
+function dueTbl(title,x){return '<tr style="font-weight:700"><td colspan="2" style="padding-top:8px;color:#0D2B5E">'+title+'</td></tr><tr><td>मागील थकबाकी</td><td style="text-align:right">₹'+x.p+'</td></tr><tr><td>चालू मागणी (शिल्लक)</td><td style="text-align:right">₹'+x.c+'</td></tr><tr style="font-weight:700;border-top:1px solid #ccc"><td>एकूण</td><td style="text-align:right">₹'+(x.p+x.c)+'</td></tr>';}
+function taxPick(i){
+  if(CUR.code)return;var r0=SRCH.res[i];if(!r0)return;$('t-res').innerHTML='<small>⏳ ताजी थकबाकी तपासत आहे…</small>';
+  loadKind('n8',false).then(function(ix){return refreshMyTax(ix&&ix.upd,true);}).then(function(){taxPick2(r0);},function(){taxPick2(r0);});}
+function taxPick2(r){
+  if(CUR.code)return;var v=rowView('n8',r),du=dueOf(r),i=0;
+  CUR.pno=r.mem?String(r.mem[0][0]):String(r[0]);CUR.anos=r.mem?r.anoList:'';CUR.owner=r[1];CUR.tot=du?du.p+du.c:null;CUR.du=du;CUR.split=true;$('t-res').innerHTML='';
+  var hasSplit=!!(du&&du.g),tg=hasSplit?du.g.p+du.g.c:0,tw=hasSplit&&du.w?du.w.p+du.w.c:0,paidUp=!!(du&&du.p+du.c<=0),body='',dc=hasSplit?discNow():null,pg=tg,pw=tw;
+  if(dc){pg=discPay(du.g,dc);pw=du.w?discPay(du.w,dc):0;}CUR.dc=dc;CUR.pg=pg;CUR.pw=pw;CUR.fg=tg;CUR.fw=tw;
+  var dcBox=(dc&&(tg+tw)>pg+pw)?'<div style="margin-top:8px;border:2px dashed #2e7d32;border-radius:10px;padding:10px;background:#F1FFF1"><div style="font-weight:800;color:#c62828">🎉 '+E(dc.note||'सध्या कर सवलत योजना लागू आहे!')+'</div><div style="font-size:13px;margin-top:2px">मागील थकबाकीवर '+dc.pm+'% सवलत'+(dc.pc?' + चालू रकमेवर '+dc.pc+'% सवलत':'')+'</div><div style="font-size:22px;font-weight:900;color:#1b7a1b;margin-top:4px">तुमची बचत ₹'+((tg+tw)-(pg+pw))+'</div><div style="font-size:12px;color:#8a6d3b;text-decoration:line-through">सवलतीशिवाय रक्कम ₹'+(tg+tw)+'</div>'+(dc.to?'<div style="font-size:12.5px;margin-top:2px">⏳ दि. '+dmy(dc.to)+' पर्यंत</div>':'')+'<div style="font-size:12.5px;margin-top:4px">खालील सवलतीसह रक्कम तशीच भरल्यास सवलत मिळेल व बाकी ०. रक्कम बदलल्यास सवलत लागू होत नाही.</div></div>':'';
+  // ग्रामनिधी (घरपट्टी) व पाणीपट्टी — नेहमी वेगळी रक्कम, वेगळा QR, वेगळा UPI/टीप-क्रमांक
+  var sumBox=hasSplit?'<div style="margin-top:8px;border:2px solid #0D2B5E;border-radius:10px;padding:10px;background:#F3F7FF"><div style="font-weight:700;color:#0D2B5E;margin-bottom:6px">कोणत्या खात्यात किती रक्कम भरायची</div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:17px;padding:4px 0"><span>🏠 ग्रामनिधी (घरपट्टी) खाते</span><b>₹'+pg+'</b></div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:17px;padding:4px 0;border-top:1px dashed #9db"><span>💧 पाणीपट्टी खाते</span><b>₹'+pw+'</b></div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:18px;padding:6px 0 0;border-top:2px solid #0D2B5E;font-weight:800"><span>एकूण भरायची रक्कम</span><span>₹'+(pg+pw)+'</span></div></div>':'';
+  if(hasSplit)body=sumBox+'<table style="width:100%;margin-top:8px;font-size:14px;border-collapse:collapse">'+dueTbl('🏠 ग्रामनिधी (घरपट्टी)',du.g)+dueTbl('💧 पाणीपट्टी',du.w)+
+    '<tr style="font-weight:700;border-top:2px solid #0D2B5E"><td>एकूण थकबाकी (सवलतीशिवाय)</td><td style="text-align:right">₹'+(du.p+du.c)+'</td></tr></table>'+dcBox;
+  else if(du)body='<div class="msg inf" style="margin-top:8px">⚠️ ग्रामपंचायतीचा डेटा जुन्या पद्धतीचा आहे — ग्रामनिधी (घरपट्टी) व पाणीपट्टीची थकबाकी वेगळी दिसत नाही, फक्त एकूण दिसते. ग्रामपंचायतीला सॉफ्टवेअरमध्ये "खरा डेटा पाठवा" करायला सांगा. तोपर्यंत खाली दोन्ही रकमा स्वतंत्र टाकून वेगळा भरणा करता येईल.</div>'+'<table style="width:100%;margin-top:8px;font-size:14px;border-collapse:collapse"><tr><td>मागील थकबाकी</td><td style="text-align:right">₹'+du.p+'</td></tr><tr><td>चालू मागणी (शिल्लक)</td><td style="text-align:right">₹'+du.c+'</td></tr><tr style="font-weight:700;border-top:1px solid #ccc"><td>एकूण भरायची रक्कम</td><td style="text-align:right">₹'+(du.p+du.c)+'</td></tr></table>';
+  else body='<div class="msg inf">थकबाकी दाखवलेली नाही — ग्रामपंचायतीकडून रक्कम विचारून खाली भरा.</div>';
+  if(du&&du.pend>0)body='<div class="msg inf" style="margin-top:8px">⏳ तुमचा ₹'+du.pend+' चा भरणा ग्रामपंचायतीकडे पडताळणीसाठी प्रलंबित आहे — तो वजा करून <b>उरलेली</b> रक्कम दाखवली आहे.</div>'+body;
+  if(du&&du.appr>0)body='<div class="msg ok" style="margin-top:8px">✅ तुमचा ₹'+du.appr+' चा भरणा मंजूर झाला आहे — तो वजा करून उरलेली रक्कम दाखवली आहे.</div>'+body;
+  if(paidUp)body+='<div class="msg ok">✅ तुमची कोणतीही थकबाकी नाही.</div>';
+  else body+='<div class="msg inf" style="margin-top:8px">ग्रामनिधी (घरपट्टी) व पाणीपट्टी यांचे <b>खाते वेगळे</b> आहे — प्रत्येकाची रक्कम व QR वेगळा. ज्याचा भरणा करायचा नाही त्याची रक्कम ० (किंवा रिकामी) ठेवा.<br>💡 <b>थोडीच रक्कम भरल्यास</b> ती आधी <b>मागील थकबाकीत</b> (घरपट्टी → दिवाबत्ती → आरोग्य → पडसर या क्रमाने), उरलेली <b>चालू</b> करात जमा होईल. सवलत फक्त वर दाखवलेली पूर्ण रक्कम भरल्यासच मिळते.</div>'+
+    ((!hasSplit||tg>0)?'<label>🏠 ग्रामनिधी (घरपट्टी) भरणार असलेली रक्कम (₹)</label><input id="t-ag" inputmode="numeric" oninput="taxDiscWarn()" value="'+(pg>0?pg:'')+'">':'')+
+    ((!hasSplit||tw>0)?'<label>💧 पाणीपट्टी भरणार असलेली रक्कम (₹)</label><input id="t-ap" inputmode="numeric" oninput="taxDiscWarn()" value="'+(pw>0?pw:'')+'">':'')+
+    '<div id="t-dw"></div><label>भरणाऱ्याचे नाव</label><input id="t-n" value="'+E(SES.name)+'"><div id="f-m0"></div><button class="p" id="f-b0" onclick="taxNext()">पुढे — भरणा करा ➜</button>';
+  $('t-sel').innerHTML='<div class="card"><h2>निवडलेली मालमत्ता</h2><div class="msg ok" style="margin:0"><b>'+E(v.t)+'</b><div style="font-size:13px">'+E(v.s)+'</div></div>'+body+
+   '<button class="s" style="width:100%;margin-top:8px" onclick="vTax()">दुसरी मालमत्ता शोधा</button></div>';
+  window.scrollTo(0,document.body.scrollHeight);}
+function taxDiscWarn(){ // सवलत चालू असताना रक्कम बदलली तर — सवलत मिळणार नाही असा संदेश
+  var el=$('t-dw');if(!el||!CUR||!CUR.dc)return;var t=[];
+  var g=$('t-ag')?Math.round(+($('t-ag').value||0)):null,w=$('t-ap')?Math.round(+($('t-ap').value||0)):null;
+  if(g!==null&&g>0&&CUR.pg<CUR.fg&&g!==CUR.pg)t.push('🏠 ग्रामनिधी (घरपट्टी): सवलतीसह पूर्ण रक्कम ₹'+CUR.pg);
+  if(w!==null&&w>0&&CUR.pw<CUR.fw&&w!==CUR.pw)t.push('💧 पाणीपट्टी: सवलतीसह पूर्ण रक्कम ₹'+CUR.pw);
+  el.innerHTML=t.length?'<div class="msg err" style="margin-top:8px">⚠️ सवलत योजना चालू आहे ('+(CUR.dc.pm?'मागील '+CUR.dc.pm+'% सूट':'')+(CUR.dc.pc?(CUR.dc.pm?' + ':'')+'चालू '+CUR.dc.pc+'% सूट':'')+'). सवलत फक्त सवलतीनंतरची <b>पूर्ण</b> रक्कम भरल्यासच मिळते:<br>'+t.join('<br>')+'<br>रक्कम बदलल्यास <b>सवलत मिळणार नाही</b> — भरलेली रक्कम मूळ (सवलतीशिवाय) थकबाकीत आधी मागील, मग चालू करात जमा होईल.</div>':'';
+}
+function taxNext(){var c=CFG||{},du=CUR.du,g=0,w=0,a=0;
+  if(CUR.split){
+    g=$('t-ag')?Math.round(+($('t-ag').value||0)):0;w=$('t-ap')?Math.round(+($('t-ap').value||0)):0;
+    if(g<0||w<0||isNaN(g)||isNaN(w))return msg('f-m0','रक्कम अवैध','err');
+    if(!(g+w>0))return msg('f-m0','किमान एका कराची रक्कम भरा','err');
+    if(du&&du.g){
+      if(g>du.g.p+du.g.c)return msg('f-m0','ग्रामनिधी रक्कम शिल्लक (₹'+(du.g.p+du.g.c)+') पेक्षा जास्त नको','err');
+      if(w>du.w.p+du.w.c)return msg('f-m0','पाणीपट्टी रक्कम शिल्लक (₹'+(du.w.p+du.w.c)+') पेक्षा जास्त नको','err');
+    }else if(CUR.tot!=null&&g+w>CUR.tot)return msg('f-m0','एकूण रक्कम थकबाकी (₹'+CUR.tot+') पेक्षा जास्त नको','err');
+    a=g+w;
+    CUR.sg=0;CUR.sw=0;CUR.dpM=0;CUR.dpC=0; // सवलतीसह रक्कम तशीच भरली तरच सवलत लागू
+    if(CUR.dc&&du&&du.g){if(g>0&&g===CUR.pg&&CUR.pg<CUR.fg)CUR.sg=CUR.fg-g;if(w>0&&w===CUR.pw&&CUR.pw<CUR.fw)CUR.sw=CUR.fw-w;if(CUR.sg||CUR.sw){CUR.dpM=CUR.dc.pm;CUR.dpC=CUR.dc.pc;}}
+  }else{
+    a=Math.round(+($('t-a').value||0));
+    if(!(a>0))return msg('f-m0','रक्कम भरा','err');
+    if(CUR.tot!=null&&a>CUR.tot)return msg('f-m0','रक्कम एकूण थकबाकी (₹'+CUR.tot+') पेक्षा जास्त नको','err');
   }
-  /* 💾 Sign in टप्प्यातही डेटा ॲपच्या खऱ्या (IndexedDB) साठ्यातच लिहिला जावा — app.html मधील localStorage शिम सारखाच.
-     (याआधी इथला Sync ब्राऊझरच्या साध्या localStorage मध्ये लिहायचा, म्हणून ॲप उघडल्यावर क्लाउडवरचा डेटा दिसत नव्हता.) */
-  function installStore(){
-    try{
-      var store=window.__GP_DISK||(window.__GP_DISK={}), ipc=window.require('electron').ipcRenderer;
-      function persist(){ try{ ipc.sendSync('gp-data-save',store); }catch(e){} }
-      var has=function(k){ return Object.prototype.hasOwnProperty.call(store,k); };
-      var shim={
-        getItem:function(k){ return has(k)?store[k]:null; },
-        setItem:function(k,v){ store[k]=String(v); persist(); },
-        removeItem:function(k){ delete store[k]; persist(); },
-        clear:function(){ store={}; window.__GP_DISK=store; persist(); },
-        key:function(i){ var ks=Object.keys(store); return ks[i]!==undefined?ks[i]:null; }
-      };
-      Object.defineProperty(shim,'length',{get:function(){ return Object.keys(store).length; }});
-      Object.defineProperty(window,'localStorage',{value:shim,configurable:true});
-    }catch(e){}
+  if(CUR.code)return;$('f-b0').disabled=true;msg('f-m0','⏳ क्रमांक तयार करत आहे…');
+  seqReserve('Tax').then(function(code){CUR.code=code;CUR.amount=a;CUR.payer=($('t-n').value||'').trim();CUR.aG=g;CUR.aP=w;msg('f-m0','');
+    ['t-a','t-ag','t-ap'].forEach(function(i){if($(i))$(i).disabled=true;});
+    var h='';
+    if(CUR.split){ // प्रत्येक भरण्यासाठी वेगळा QR / UPI / टीप-क्रमांक (Tax0001-G, Tax0001-P)
+      if(g>0)h+=payBox(g,code+'-G',{title:'🏠 ग्रामनिधी (घरपट्टी)',qr:c.qr,upi:c.upi,sid:'g'});
+      if(w>0)h+=payBox(w,code+'-P',{title:'💧 पाणीपट्टी',qr:c.qrPa,upi:c.upiPa,sid:'p'});
+      h+='<div class="card"><h2>भरणा तपशील</h2>'+(g>0?shotField('','🏠 ग्रामनिधी (घरपट्टी) भरणा'):'')+(w>0?shotField('Pa','💧 पाणीपट्टी भरणा'):'')+'<div id="f-m"></div><button class="p" id="f-b" onclick="taxSend()">✅ भरणा सादर करा</button></div>';
+    }else h=payBox(a,code)+'<div class="card"><h2>भरणा तपशील</h2>'+shotField()+'<div id="f-m"></div><button class="p" id="f-b" onclick="taxSend()">✅ भरणा सादर करा</button></div>';
+    $('payStep').innerHTML=h;$('f-b0').style.display='none';window.scrollTo(0,document.body.scrollHeight);},
+    function(e){$('f-b0').disabled=false;msg('f-m0',errText(e),'err');});}
+function taxSend(){
+  var d={uid:SES.uid,kind:'tax',code:CUR.code,amount:CUR.amount,pno:CUR.pno,anos:CUR.anos||'',rname:CUR.owner,name:CUR.payer||CUR.owner,mob:SES.mob,status:'paid_pending',ts:new Date().toISOString()};
+  if(CUR.split){
+    var ug=$('f-utr')?($('f-utr').value||'').trim():'',up=$('f-utrPa')?($('f-utrPa').value||'').trim():'';
+    if(CUR.aG>0&&!ug&&!CUR.shot)return msg('f-m','ग्रामनिधी (घरपट्टी) साठी UTR क्रमांक किंवा स्क्रीनशॉट द्या','err');
+    if(CUR.aP>0&&!up&&!CUR.shotPa)return msg('f-m','पाणीपट्टी साठी UTR क्रमांक किंवा स्क्रीनशॉट द्या','err');
+    d.amtGh=CUR.aG;d.amtPa=CUR.aP;d.utrGh=ug;d.utrPa=up;if(CUR.sg||CUR.sw){d.sutGh=CUR.sg||0;d.sutPa=CUR.sw||0;d.dpM=CUR.dpM;d.dpC=CUR.dpC;}d.utr=[ug,up].filter(Boolean).join(' / ');d.shot=CUR.shot||'';d.shotPa=CUR.shotPa||'';
+  }else{
+    var utr=($('f-utr').value||'').trim();
+    if(!utr&&!CUR.shot)return msg('f-m','UTR क्रमांक किंवा स्क्रीनशॉट द्या','err');
+    d.utr=utr;d.shot=CUR.shot;
   }
-  GPWeb.boot().then(function(){ installStore(); if(GPWeb.isActivated()) gate(); else showLock(); });
-})();
-</script>
-</body>
-</html>
+  $('f-b').disabled=true;msg('f-m','⏳ पाठवत आहे…');
+  fsCreate('gpapp_req',CUR.code,d).then(function(){
+    MYT.t=0;if(IDXM.n8)IDXM.n8.t=0;
+    msg('f-m','✅ भरणा '+CUR.code+' सादर झाला. मंजुरीनंतर पावती "माझे" मध्ये मिळेल.','ok');setTimeout(function(){tab('mine');},1800);},function(e){$('f-b').disabled=false;msg('f-m',errText(e),'err');});}
+// ── 📋 माझे ──
+var MINE=[];
+function vMine(){$('m').innerHTML='<div class="card">⏳ आणत आहे…</div>';
+  Promise.all([fsMine(),fsMineNond().then(null,function(){return [];})]).then(function(res){var l=res[0],nl=res[1];MINE=l.sort(function(a,b){return String(b.ts).localeCompare(String(a.ts));});
+  var T=(CFG&&CFG.types)||[],tn=function(r){if(r.kind==='tax')return '🏠 कर भरणा';if(r.dk&&r.dk!=='sg')return dkName(r.dk);var t=T.filter(function(x){return x.i===r.type;})[0];return t?t.t:'स्वयंघोषणापत्र';};
+  var bd={paid_pending:'<span class="badge b-p">⏳ पडताळणी सुरू</span>',approved:'<span class="badge b-a">✅ मंजूर</span>',rejected:'<span class="badge b-r">❌ नाकारले</span>'};
+  var nh=nl.length?'<div class="card"><h2>➕ माझ्या नोंद विनंत्या</h2>'+nl.map(function(r){return '<div style="margin-bottom:6px"><small>'+E(r.code)+' · '+E(dmy(String(r.ts).slice(0,10)))+'</small>'+nondNote(r,false)+'</div>';}).join('')+'</div>':'';
+  $('m').innerHTML='<button class="s" style="width:100%;margin:4px 0 14px" onclick="vMine()">🔄 ताजे करा</button>'+nh+(MINE.length?MINE.map(function(r,i){var amt=r.kind==='tax'?r.amount:r.fee,sp=(r.kind==='tax'&&(r.amtGh!=null||r.amtPa!=null))?'<div style="font-size:12.5px;color:#444">🏠 ग्रामनिधी ₹'+E(r.amtGh||0)+' · 💧 पाणीपट्टी ₹'+E(r.amtPa||0)+'</div>':'';return '<div class="card"><div class="row"><b style="flex:1">'+E(tn(r))+(r.code?' · '+E(r.code):'')+'</b>'+(bd[r.status]||'')+'</div>'+(r.rname&&r.kind!=='tax'?'<div style="font-size:13px">'+E(r.rname)+'</div>':'')+sp+'<small>'+E(String(r.ts).slice(0,10).split('-').reverse().join('-'))+' · ₹'+E(amt)+(r.utr?' · UTR '+E(r.utr):'')+'</small>'+
+    (r.status==='rejected'?'<div class="msg err">'+E(r.note||'')+'</div>':'')+(r.status==='approved'&&r.certHtml?'<button class="p" id="pdfb'+i+'" onclick="dlCert('+i+',0)">⬇️ '+(r.kind==='tax'?'पावती':(r.dk==='sg'||!r.dk?'स्वयंघोषणापत्र':'दाखला'))+' PDF डाउनलोड</button><button class="s" style="width:100%;margin-top:6px" id="imgb'+i+'" onclick="dlCert('+i+',3)">🖼️ फोटो (JPEG) डाउनलोड</button>':'')+'</div>';}).join(''):'<div class="card"><div class="msg inf">अजून कोणतीही मागणी नाही.</div></div>');},
+  function(e){$('m').innerHTML='<div class="card"><div class="msg err">'+E(errText(e))+'</div></div>';});}
+// ⬇️ PDF डाउनलोड / 🖨️ प्रिंट — सॉफ्टवेअरच्या PDF सारखाच, एकाच A4 पानात (certpdf.js)
+function dlCert(i,mode){var printOnly=(mode===1),share=(mode===2),asImg=(mode===3);var r=MINE[i];if(!r||!r.certHtml)return;
+  var btn=$(asImg?'imgb'+i:'pdfb'+i),old=btn&&btn.innerHTML,done=false;if(btn){btn.disabled=true;btn.innerHTML='⏳ तयार होत आहे…';}
+  var back=function(){if(btn){btn.disabled=false;btn.innerHTML=old;}};
+  var fin=function(res){if(done)return;done=true;clearTimeout(wd);back();
+    if(res==='saved')alert('✅ '+(asImg?'फोटो':'PDF')+' डाउनलोड सुरू केला — ब्राउझरच्या Downloads मध्ये पहा.');};
+  var fail=function(e){if(done)return;done=true;clearTimeout(wd);back();alert((asImg?'फोटो':'PDF')+' तयार करता आले नाही: '+((e&&e.message)||e));};
+  var wd=setTimeout(function(){fail(new Error('वेळ संपला — पुन्हा प्रयत्न करा'));},90000);
+  if(!window.certPdfMake){fail(new Error('PDF साधन लोड झाले नाही — ॲप पुन्हा उघडा.'));return;}
+  certPdfMake(r).then(function(res){return (printOnly?certPdfOpen(res):share?certPdfShare(res):asImg?certImgDeliver(res):certPdfDeliver(res));}).then(fin,fail);}
+
+// ── 📢 सूचना / 🚨 आणीबाणी ──
+// ग्रामपंचायत सॉफ्टवेअर 'gpapp/notices' मध्ये यादी (JSON) ठेवते: [{i:id,k:'n'|'e',x:मजकूर,ts}]. ॲप उघडे असताना दर २० सेकंदांनी तपासते.
+var NT={list:[],t:null,busy:false,ac:null,osc:null,cur:null,hooked:false};
+function ntKey(s){return 'GPAPP_N'+s+'_'+GP.p;}
+function ntParse(d){try{var a=JSON.parse((d&&d.n)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function ntDt(ts){var t=new Date(ts);if(isNaN(t))return '';var p=function(n){return n<10?'0'+n:''+n;};return p(t.getDate())+'-'+p(t.getMonth()+1)+'-'+t.getFullYear()+' '+p(t.getHours())+':'+p(t.getMinutes());}
+function ntStart(){fcmInit();
+  ntStop();NT.list=LS.g(ntKey('LIST'))||[];ntInitNotif();ntPoll();
+  NT.t=setInterval(function(){if(!document.hidden)ntPoll();},20000);
+  if(!NT.hooked){NT.hooked=true;
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&GP&&SES)ntPoll();});
+    ['click','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(NT.ac&&NT.ac.state==='suspended')try{NT.ac.resume();}catch(e){}},true);});}
+}
+function ntStop(){if(NT.t)clearInterval(NT.t);NT.t=null;sirenStop();ntSpeakStop();var em=$('em');if(em)em.remove();}
+function ntPoll(){
+  if(!GP||!SES||NT.busy)return;NT.busy=true;
+  fsGet('gpapp/notices').then(function(d){NT.busy=false;var l=ntParse(d);LS.s(ntKey('LIST'),l);ntApply(l);},function(){NT.busy=false;});
+}
+function ntApply(l){
+  var alerted=LS.g(ntKey('SEEN')),first=!alerted,now=Date.now(),fresh=[];alerted=alerted||[];NT.list=l;
+  l.forEach(function(x){
+    if(alerted.indexOf(x.i)>=0)return;
+    var age=now-new Date(x.ts).getTime();
+    alerted.push(x.i);
+    if(first&&!(x.k==='e'&&age<900000))return; // नवीन इन्स्टॉलवर जुन्या सूचनांचा आवाज/पॉपअप नको
+    fresh.push({x:x,age:age});
+  });
+  LS.s(ntKey('SEEN'),alerted.slice(-100));
+  var em=fresh.filter(function(f){return f.x.k==='e';}).sort(function(a,b){return a.age-b.age;})[0];
+  fresh.filter(function(f){return f.x.k!=='e'&&!(NT.fcm&&f.age>45000);}).forEach(function(f){ntNotify('📢 '+((CFG&&CFG.gp)||'ग्रामपंचायत')+' — सूचना',f.x.x,false);});
+  var nn=fresh.filter(function(f){return f.x.k!=='e';}).sort(function(a,b){return a.age-b.age;})[0];
+  if(nn&&!em)ntBanner(nn.x);
+  if(em){var late=NT.fcm&&em.age>45000;if(!late&&document.hidden)ntNotify('🚨 आणीबाणी सूचना',em.x.x,true);showEm(em.x,em.age<3600000&&!late);} // १ तासापेक्षा जुना आणीबाणी संदेश सायरनशिवाय दाखवतो
+  if(TAB==='notice'){ntMarkRead();ntRender();}else navDraw();
+}
+function ntUnread(){if(!GP)return 0;var r=LS.g(ntKey('READ'))||[];return (NT.list||[]).filter(function(x){return r.indexOf(x.i)<0;}).length;}
+function ntMarkRead(){LS.s(ntKey('READ'),(NT.list||[]).map(function(x){return x.i;}).slice(-100));navDraw();}
+
+// ── 📡 FCM Push (ॲप बंद असतानाही) — सर्व गावांसाठी एकच केंद्रीय FCM प्रोजेक्ट; गावानुसार topic 'gp_<Firebase project id>' ──
+function fcmPlugin(){try{return (window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseMessaging)||null;}catch(e){return null;}}
+function fcmTopic(){return 'gp_'+String(GP.p).replace(/[^a-zA-Z0-9_.~%-]/g,'_');}
+function fcmInit(){
+  var FM=fcmPlugin();if(!FM||!GP)return;var top=fcmTopic();
+  if(!NT.fcmL){NT.fcmL=true;
+    try{FM.addListener('notificationReceived',function(ev){ntPushIn((ev&&ev.notification&&ev.notification.data)||{},false);});
+      FM.addListener('notificationActionPerformed',function(ev){ntPushIn((ev&&ev.notification&&ev.notification.data)||{},true);});}catch(e){}}
+  FM.requestPermissions().then(function(){return FM.subscribeToTopic({topic:top});}).then(function(){NT.fcm=top;LS.s('GPAPP_FCMTOP',top);},function(){});
+}
+function fcmOff(){var FM=fcmPlugin(),top=NT.fcm||LS.g('GPAPP_FCMTOP');NT.fcm=null;if(FM&&top){try{FM.unsubscribeFromTopic({topic:top}).catch(function(){});}catch(e){}LS.d('GPAPP_FCMTOP');}}
+function ntPushIn(dt,tap){ // dt = FCM data: {i,k,x,ts}
+  if(!GP||!SES){return;}
+  if(!dt.i||!dt.x){ntPoll();return;}
+  var it={i:String(dt.i),k:dt.k==='e'?'e':'n',x:String(dt.x),ts:dt.ts||new Date().toISOString()};
+  var al=LS.g(ntKey('SEEN'))||[],was=al.indexOf(it.i)>=0;
+  if(!was){al.push(it.i);LS.s(ntKey('SEEN'),al.slice(-100));}
+  if(!(NT.list||[]).some(function(y){return y.i===it.i;})){NT.list=[it].concat(NT.list||[]);LS.s(ntKey('LIST'),NT.list);}
+  if(it.k==='e'){if(tap||!was)showEm(it,!tap&&!was);} // नोटिफिकेशन दाबून आल्यास सायरन परत वाजवत नाही (तो आधीच वाजला)
+  else if(tap)tab('notice');else if(!was)ntBanner(it);
+  if(TAB==='notice'){ntMarkRead();ntRender();}else navDraw();
+  ntPoll();
+}
+// ── नोटिफिकेशन (APK: LocalNotifications; ब्राउझर: Notification API) ──
+function ntLN(){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;}catch(e){return null;}}
+function ntInitNotif(){
+  var FM=fcmPlugin(),LN=ntLN();
+  if(FM){ // सायरन आवाज (res/raw/siren.wav) फक्त चॅनेल बनवतानाच ठरतो — म्हणून आधी येथेच बनवतो
+    try{FM.createChannel({id:'gp-alarm',name:'आणीबाणी सूचना (सायरन)',description:'गावातील आणीबाणी संदेश',importance:5,visibility:1,vibration:true,sound:'siren.wav',lights:true}).catch(function(){});
+      FM.createChannel({id:'gp-info',name:'ग्रामपंचायत सूचना',importance:4,visibility:1,vibration:true}).catch(function(){});}catch(e){}}
+  else if(LN){try{LN.createChannel({id:'gp-alarm',name:'आणीबाणी सूचना (सायरन)',importance:5,visibility:1,vibration:true,sound:'siren.wav'}).catch(function(){});
+    LN.createChannel({id:'gp-info',name:'ग्रामपंचायत सूचना',importance:4,visibility:1,vibration:true}).catch(function(){});}catch(e){}}
+  if(LN)try{LN.requestPermissions().catch(function(){});}catch(e){}
+}
+function ntNotify(title,body,urgent){
+  var LN=ntLN();
+  if(LN){try{LN.schedule({notifications:[{id:Math.floor(Math.random()*2000000000),title:title,body:body,channelId:urgent?'gp-alarm':'gp-info'}]}).catch(function(){});}catch(e){}return;}
+  try{if('Notification' in window&&Notification.permission==='granted'){
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,{body:body,icon:'icon-192.png',vibrate:urgent?[600,200,600,200,600]:[200],requireInteraction:!!urgent});}).catch(function(){new Notification(title,{body:body,icon:'icon-192.png'});});
+    else new Notification(title,{body:body,icon:'icon-192.png'});}}catch(e){}
+}
+function ntAskPerm(){try{Notification.requestPermission().then(function(){if(TAB==='notice')ntRender();});}catch(e){}}
+function ntBanner(x){var o=$('ntb');if(o)o.remove();o=document.createElement('div');o.id='ntb';
+  o.innerHTML='<b>📢 नवीन सूचना</b><div style="margin-top:4px;white-space:pre-wrap">'+E(x.x.length>160?x.x.slice(0,160)+'…':x.x)+'</div><button id="ntb-p">पहा</button><button id="ntb-x">बंद</button>';
+  document.body.appendChild(o);
+  $('ntb-p').onclick=function(){o.remove();tab('notice');};$('ntb-x').onclick=function(){o.remove();};
+  setTimeout(function(){if(o.parentNode)o.remove();},15000);}
+// ── 🔊 मराठी आवाजात वाचन (फोनचे TTS; मराठी आवाज नसल्यास हिंदी) ──
+function ntVoice(){try{var v=speechSynthesis.getVoices()||[],f=function(p){return v.filter(function(x){return String(x.lang).toLowerCase().replace('_','-').indexOf(p)===0;})[0];};return f('mr')||f('hi');}catch(e){return null;}}
+function ntTts(){try{var C=window.Capacitor;return (C&&C.getPlatform&&C.getPlatform()!=='web'&&C.registerPlugin)?C.registerPlugin('TextToSpeech'):null;}catch(e){return null;}}
+function ntSpeakStop(){NT.spOn=false;NT.spTok=(NT.spTok||0)+1;try{var T=ntTts();if(T)T.stop();}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}try{if(NT.spA){NT.spA.pause();NT.spA.removeAttribute('src');}}catch(e){}}
+// 🔊 वाचन: फोनमध्ये मराठी आवाज असल्यास तोच; नसल्यास इंटरनेटवरून मराठी आवाज (कोणत्याही फोनवर चालतो); तेही न जमल्यास फोनचा उपलब्ध आवाज.
+function ntSpeakChunks(t){var out=[],parts=String(t).replace(/\s+/g,' ').match(/[^।.!?]+[।.!?]*/g)||[String(t)];
+  parts.forEach(function(p){p=p.trim();while(p.length>180){var k=p.lastIndexOf(' ',180);if(k<60)k=180;out.push(p.slice(0,k).trim());p=p.slice(k).trim();}if(p)out.push(p);});return out;}
+function ntSpeakNative(text,v){var s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance)return false;
+  var parts=String(text).match(/[^।.!?\n]+[।.!?\n]*/g)||[String(text)];
+  parts.forEach(function(p){if(!p.trim())return;var u=new SpeechSynthesisUtterance(p.trim());u.lang=(v&&v.lang)||'mr-IN';if(v)u.voice=v;u.volume=1;u.rate=0.9;u.pitch=1;s.speak(u);});return true;}
+// 📱 APK: फोनचे मूळ (native) Text-to-Speech — इंटरनेट/ब्राउझर आवाज लागत नाही. मराठी → हिंदी → इतर क्रमाने.
+function ntSpeakDevice(text){var T=ntTts();if(!T)return Promise.reject(new Error('no-native'));
+  var q=ntSpeakChunks(text),tok=NT.spTok=(NT.spTok||0)+1;NT.spOn=true;
+  var langs=['mr-IN','hi-IN','en-IN'];
+  function pick(i){if(i>=langs.length)return Promise.reject(new Error('no-lang'));
+    return T.isLanguageSupported({lang:langs[i]}).then(function(r){return r&&r.supported?langs[i]:pick(i+1);},function(){return langs[i];});}
+  return pick(0).then(function(lang){
+    var k=0;function next(){if(tok!==NT.spTok)return Promise.resolve();if(k>=q.length){NT.spOn=false;return Promise.resolve();}
+      return T.speak({text:q[k++],lang:lang,rate:0.9,pitch:1,volume:1,category:'playback',queueStrategy:1}).then(next);}
+    return next();}).then(function(){NT.spOn=false;},function(e){NT.spOn=false;throw e;});}
+function ntSpeak(text){
+  if(NT.spOn||(window.speechSynthesis&&speechSynthesis.speaking)){ntSpeakStop();return;}
+  if(ntTts()){ntSpeakDevice(text).then(null,function(e){if(String((e&&e.message)||e).indexOf('cancel')>=0)return;
+    alert('फोनवर आवाज वाचता आला नाही. फोनच्या Settings → Language/Accessibility → Text-to-speech मध्ये "Speech Services by Google" निवडून मराठी (किंवा हिंदी) आवाज डाउनलोड करा.');});return;}
+  var v=ntVoice(),mr=v&&String(v.lang).toLowerCase().replace('_','-').indexOf('mr')===0;
+  if(mr&&ntSpeakNative(text,v)){NT.spOn=true;return;}
+  var q=ntSpeakChunks(text),tok=NT.spTok=(NT.spTok||0)+1,a=NT.spA||(NT.spA=new Audio()),i=0,bad=false;NT.spOn=true;
+  function fallback(){if(tok!==NT.spTok)return;NT.spOn=false;if(!ntSpeakNative(text,v))alert('आवाजाने वाचण्यासाठी इंटरनेट चालू असावे (किंवा फोनमध्ये मराठी/हिंदी "Text-to-speech" आवाज असावा).');}
+  function next(){if(tok!==NT.spTok)return;if(i>=q.length){NT.spOn=false;return;}
+    a.onended=function(){i++;next();};a.onerror=function(){if(!bad){bad=true;fallback();}};
+    a.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=mr&q='+encodeURIComponent(q[i]);
+    var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(!bad){bad=true;fallback();}});}
+  next();
+}
+function ntSpeakIdx(i){var x=NT.list[i];if(x)ntSpeak((x.k==='e'?'आणीबाणी सूचना. ':'सूचना. ')+x.x);}
+// ── 🚨 सायरन (WebAudio) — आवाज फोनच्या मीडिया-व्हॉल्यूमनुसार; ॲप सायरनसाठी सिग्नल पूर्ण पातळीवर ठेवते ──
+function sirenStart(){
+  sirenHalt();var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{if(!NT.ac)NT.ac=new C();NT.ac.resume();}catch(e){return;}
+  var ac=NT.ac,o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+0.05,n=75; // ७५ फेऱ्या ≈ २ मिनिटे
+  o.type='square';g.gain.value=1;o.connect(g);g.connect(ac.destination);NT.gn=g;
+  for(var k=0;k<n;k++){o.frequency.setValueAtTime(650,t0+k*1.6);o.frequency.linearRampToValueAtTime(1500,t0+k*1.6+0.8);o.frequency.linearRampToValueAtTime(650,t0+k*1.6+1.6);}
+  o.start(t0);o.stop(t0+n*1.6);NT.osc=o;
+  try{var pat=[];for(var j=0;j<60;j++)pat.push(700,250);navigator.vibrate&&navigator.vibrate(pat);}catch(e){}
+  setTimeout(function(){var h=$('em-h');if(h&&NT.ac&&NT.ac.state!=='running')h.textContent='🔊 आवाज येण्यासाठी स्क्रीनला एकदा स्पर्श करा';},500);
+}
+// ॲपमधील सायरन (WebAudio) पूर्ण थांबवतो — आवाज शून्य, तार तोडणे, AudioContext suspend, कंपन बंद
+function sirenHalt(){
+  if(NT.osc){try{NT.osc.disconnect();}catch(e){}try{NT.osc.stop();}catch(e){}}NT.osc=null;
+  try{if(NT.gn){NT.gn.gain.value=0;NT.gn.disconnect();}}catch(e){}NT.gn=null;
+  try{if(NT.ac&&NT.ac.state==='running')NT.ac.suspend();}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}
+}
+// फोनच्या नोटिफिकेशनचा सायरन (channel sound siren.wav ≈ २० सेकंद) ॲपमधून थांबत नव्हता — नोटिफिकेशन काढले की तो आवाज थांबतो
+function ntClearNotifs(){
+  try{var LN=ntLN();if(LN){
+    if(LN.removeAllDeliveredNotifications)LN.removeAllDeliveredNotifications().catch(function(){});
+    if(LN.getPending)LN.getPending().then(function(p){if(p&&p.notifications&&p.notifications.length)LN.cancel({notifications:p.notifications});}).catch(function(){});}}catch(e){}
+  try{var FM=fcmPlugin();if(FM&&FM.removeAllDeliveredNotifications)FM.removeAllDeliveredNotifications().catch(function(){});}catch(e){}
+}
+function sirenStop(){sirenHalt();ntClearNotifs();}
+function showEm(x,ring){
+  var o=$('em');if(o)o.remove();NT.cur=x;o=document.createElement('div');o.id='em';
+  o.innerHTML='<div style="font-size:64px;line-height:1">🚨</div><h1>आणीबाणी सूचना</h1><div style="font-size:14px;opacity:.9">'+E((CFG&&CFG.gp)||'ग्रामपंचायत')+' · '+E(ntDt(x.ts))+'</div><div class="emt">'+E(x.x)+'</div><div id="em-h" style="font-size:14px;margin-bottom:6px"></div>'+
+    (ring?'<button id="em-s" style="background:#ffeb3b;color:#000" onclick="sirenStop();this.style.display=\'none\'">🔕 सायरन बंद करा</button>':'')+
+    '<button style="background:#0D2B5E;color:#fff" onclick="emClose()">ठीक आहे / बंद करा</button>';
+  document.body.appendChild(o);if(ring)sirenStart();
+}
+function ntSpeakCur(){if(NT.cur){sirenStop();var s=$('em-s');if(s)s.style.display='none';ntSpeakStop();ntSpeak('आणीबाणी सूचना. '+NT.cur.x);}}
+function emClose(){sirenStop();ntSpeakStop();var o=$('em');if(o)o.remove();if(TAB==='notice')ntRender();}
+function openEm(i){var x=NT.list[i];if(x)showEm(x,false);}
+// ── 📢 सूचना टॅब ──
+function vNotice(){ntMarkRead();$('m').innerHTML='<button class="s" style="width:100%;margin:4px 0 14px" onclick="ntPoll()">🔄 ताजे करा</button><div id="ntp"></div><div id="ntl"></div>';ntRender();ntPoll();}
+function ntRender(){
+  var el=$('ntl');if(!el)return;var l=NT.list||[],p=$('ntp');
+  if(p)p.innerHTML=(!ntLN()&&'Notification' in window&&Notification.permission==='default')?'<div class="msg inf">🔔 फोनवर नोटिफिकेशन हवे असल्यास <button class="s" onclick="ntAskPerm()">नोटिफिकेशन चालू करा</button></div>':'';
+  el.innerHTML=l.length?l.map(function(x,i){var e=x.k==='e';
+    return '<div class="card nt'+(e?' e':'')+'"><div class="row"><b style="flex:1;color:'+(e?'#b71c1c':'#0D2B5E')+'">'+(e?'🚨 आणीबाणी संदेश':'📢 नोटीस')+'</b><small>'+E(ntDt(x.ts))+'</small></div><div class="tx">'+E(x.x)+'</div>'+(e?'<div class="row"><button class="s" style="flex:1;border-color:#b71c1c;color:#b71c1c" onclick="openEm('+i+')">🚨 मोठ्या स्क्रीनवर पहा</button></div>':'')+'</div>';}).join(''):'<div class="card"><div class="msg inf">अजून कोणतीही सूचना नाही.</div></div>';
+}
+function vWeb(){var w=CFG&&CFG.web;$('m').innerHTML=w?'<div class="card" style="padding:6px"><iframe src="'+E(w)+'" title="ग्रामपंचायत वेबसाईट"></iframe><div style="text-align:center;margin-top:6px"><a href="'+E(w)+'" target="_blank" rel="noopener">वेबसाईट वेगळ्या टॅबमध्ये उघडा ↗</a></div></div>':'<div class="card"><div class="msg inf">ग्रामपंचायतीने वेबसाईट अजून प्रकाशित केलेली नाही.</div></div>';}
+boot();
+</script></body></html>
