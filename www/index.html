@@ -105,8 +105,24 @@ function boot(){
   });
   if('serviceWorker' in navigator&&!MOCK)navigator.serviceWorker.register('sw.js').catch(function(){});
 }
-function opts(list,sel){return '<option value="">— निवडा —</option>'+list.map(function(x){var mr=x.mr!==undefined?x.mr:x,en=x.en||'';return '<option value="'+E(mr)+'"'+(mr===sel?' selected':'')+'>'+E(en&&en!==mr?en+' — '+mr:mr)+'</option>';}).join('');}
+function opts(list,sel){return '<option value="">— निवडा —</option>'+list.map(function(x){var mr=x.mr!==undefined?x.mr:x,en=x.en||'';return '<option value="'+E(mr)+'"'+(mr===sel?' selected':'')+'>'+E(x.lab||(en&&en!==mr?en+' — '+mr:mr))+'</option>';}).join('');}
 // यादी: राज्य → जिल्हा → तालुका → गाव; प्रत्येक नाव "English — मराठी" (किंमत = मराठी नाव). गावे जिल्हानिहाय फाईलमधून लोड होतात.
+
+// ── 🏛️ ग्रामपंचायत निवड: gp-map.json (g = जोडलेले गाव→मुख्य गाव, x = ग्रा.पं. नसलेली गावे) ──
+var GPM={g:{},x:[],p:{}},GPX={},PLIST=[];
+var GPMP=fetch('gp-map.json').then(function(r){return r.json();}).then(function(j){GPM=j;try{localStorage.setItem('GPAPP_GPM',JSON.stringify(j));}catch(e){}}).catch(function(){try{var j=JSON.parse(localStorage.getItem('GPAPP_GPM')||'null');if(j)GPM=j;}catch(e){}}).then(function(){GPX={};(GPM.x||[]).forEach(function(c){GPX[c]=1;});});
+function gpMain(c){return (GPM.g&&GPM.g[c])||c;}
+function gpOptList(list,all){ // ग्रामपंचायत यादी: जोडलेली गावे लपवून मुख्य गावासमोर "(… सह)"; "सर्व गावे" निवडल्यास सर्व, जोडलेल्यांसमोर त्यांची ग्रा.पं.
+  var by={},mem={};list.forEach(function(x){if(x.code)by[x.code]=x;});
+  list.forEach(function(x){var m=x.code&&GPM.g[x.code];if(m&&by[m])(mem[m]=mem[m]||[]).push(x.mr);});
+  var out=[];
+  list.forEach(function(x){var c=x.code||'',m=GPM.g[c],base=(x.en&&x.en!==x.mr)?x.en+' — '+x.mr:x.mr,o={mr:x.mr,en:x.en,code:x.code};
+    if(m&&by[m]){if(!all)return;o.lab=base+' (ग्रा.पं.: '+by[m].mr+')';}
+    else if(c&&GPX[c]){if(!all)return;o.lab=base+' (ग्रामपंचायत नाही)';}
+    else if(mem[c]&&!all)o.lab=base+' ('+mem[c].join(', ')+' सह)';
+    out.push(o);});
+  return out;}
+function pvr(){var a=$('pall');VCODE={};PLIST.forEach(function(x){if(x.code)VCODE[x.mr]=x.code;});var cur=$('pv').value;$('pv').innerHTML=opts(gpOptList(PLIST,!!(a&&a.checked)),cur);}
 function srt(a){return a.sort(function(x,y){return (x.en||x.mr).toLowerCase()<(y.en||y.mr).toLowerCase()?-1:1;});}
 function mergeNames(items,custom){var have={};items.forEach(function(x){have[x.mr]=1;});Object.keys(custom||{}).forEach(function(k){if(!have[k]){items.push({mr:k,en:''});have[k]=1;}});return srt(items);}
 function stObj(s){return (IDX.states||[]).filter(function(x){return x.mr===s;})[0];}
@@ -126,7 +142,7 @@ function getVillages(s,d,t,cb){
 }
 function pickScreen(){
   $('nav').classList.add('hidden');$('lo').classList.add('hidden');$('chg').classList.add('hidden');$('ttl').textContent='🏛️ माझी ग्रामपंचायत';
-  $('m').innerHTML='<div class="card"><h2>तुमचे गाव निवडा</h2><label>राज्य / State</label><select id="ps" onchange="pc(1)"></select><label>जिल्हा / District</label><select id="pd" onchange="pc(2)"></select><label>तालुका / Taluka</label><select id="pt" onchange="pc(3)"></select><label>गाव / Village</label><select id="pv" onchange="pc(4)"></select><div id="pm"></div><button class="p" onclick="pgo()">पुढे जा</button></div>';
+  $('m').innerHTML='<div class="card"><h2>तुमची ग्रामपंचायत / गाव निवडा</h2><label>राज्य / State</label><select id="ps" onchange="pc(1)"></select><label>जिल्हा / District</label><select id="pd" onchange="pc(2)"></select><label>तालुका / Taluka</label><select id="pt" onchange="pc(3)"></select><label>ग्रामपंचायत / Gram Panchayat</label><select id="pv" onchange="pc(4)"></select><label style="font-weight:400;font-size:12px;display:block;margin-top:4px"><input type="checkbox" id="pall" onchange="pvr()"> माझे गाव दिसत नाही? सर्व गावे दाखवा</label><div id="pm"></div><button class="p" onclick="pgo()">पुढे जा</button></div>';
   $('ps').innerHTML=opts(stList());pc(1);
 }
 function pc(l){var s=$('ps').value;
@@ -137,7 +153,7 @@ function pc(l){var s=$('ps').value;
   if(l<=3){var tok=++VTOK;
     if(!(s&&d&&t)){$('pv').innerHTML=opts([]);return;}
     $('pv').innerHTML='<option value="">⏳ गावे लोड होत आहेत…</option>';
-    getVillages(s,d,t,function(list,ok){if(tok!==VTOK)return;VCODE={};list.forEach(function(x){if(x.code)VCODE[x.mr]=x.code;});$('pv').innerHTML=opts(list);if(!ok)msg('pm','इंटरनेट नसल्याने सर्व गावे लोड झाली नाहीत — नेट चालू करून पुन्हा निवडा.','err');else msg('pm','');});}
+    getVillages(s,d,t,function(list,ok){if(tok!==VTOK)return;GPMP.then(function(){if(tok!==VTOK)return;PLIST=list;pvr();});if(!ok)msg('pm','इंटरनेट नसल्याने सर्व गावे लोड झाली नाहीत — नेट चालू करून पुन्हा निवडा.','err');else msg('pm','');});}
 }
 function regGet(vc){ // केंद्रीय नोंदणी (gp-registry) मधून गावाची Firebase माहिती
   return fetch('https://firestore.googleapis.com/v1/projects/'+REG_P+'/databases/(default)/documents/gps/'+encodeURIComponent(vc)+'?key='+REG_K).then(function(r){
@@ -154,13 +170,13 @@ function demoGet(vc){
   },function(){return {locked:false};});
 }
 function pgo(){var s=$('ps').value,d=$('pd').value,t=$('pt').value,v=$('pv').value;if(!(s&&d&&t&&v))return msg('pm','राज्य, जिल्हा, तालुका व गाव चारही निवडा','err');
-  var g=DIR.gps.filter(function(x){return x.s===s&&x.d===d&&x.t===t&&x.v===v;})[0],vc=VCODE[v];
+  var g=DIR.gps.filter(function(x){return x.s===s&&x.d===d&&x.t===t&&x.v===v;})[0],raw=VCODE[v],vc=raw?gpMain(raw):raw;
   var done=function(g){
     if(!g||!g.p||!g.k||/^FIREBASE_/.test(g.p)||/^FIREBASE_/.test(g.k))return msg('pm','"'+v+'" ग्रामपंचायतीने अजून ॲप सुरू केलेले नाही. लवकरच उपलब्ध होईल.','inf');
     GP=g;LS.s('GPAPP_GP',g);SES=LS.g(sesKey());SES?enter():authScreen();};
   if(!vc)return done(g);
   msg('pm','⏳ तपासत आहे…','inf');
-  regGet(vc).then(function(r){
+  regGet(vc).then(function(r0){return (r0||vc===raw)?r0:regGet(raw);}).then(function(r){
     var gf=r&&r.p?r:g;
     demoGet(vc).then(function(d){
       if(d&&d.locked)return msg('pm','"'+v+'" ग्रामपंचायतीचा सॉफ्टवेअर परवाना सध्या कार्यान्वित नाही — ग्रामपंचायत कार्यालयाशी संपर्क साधा.','err');
